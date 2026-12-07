@@ -72,12 +72,8 @@ async def hackernews_search(
                 "points": item.get("points"),
                 "comments": item.get("num_comments"),
                 "created_at": item.get("created_at"),
-                "story_text": clip(
-                    re.sub(r"<[^>]+>", " ", item.get("story_text") or ""), 400
-                ),
-                "comment_text": clip(
-                    re.sub(r"<[^>]+>", " ", item.get("comment_text") or ""), 400
-                ),
+                "story_text": clip(re.sub(r"<[^>]+>", " ", item.get("story_text") or ""), 400),
+                "comment_text": clip(re.sub(r"<[^>]+>", " ", item.get("comment_text") or ""), 400),
                 "hn_url": f"https://news.ycombinator.com/item?id={object_id}" if object_id else None,
             }
         )
@@ -147,8 +143,7 @@ def _clean_grep_snippet(snippet_html: str) -> tuple[str, list[dict]]:
         )
     if lines:
         rendered = "\n".join(
-            f"{item['line']}: {item['code']}" if item["line"] is not None else item["code"]
-            for item in lines
+            f"{item['line']}: {item['code']}" if item["line"] is not None else item["code"] for item in lines
         )
         return rendered, lines
     return clip(soup.get_text("\n", strip=True), 1500), []

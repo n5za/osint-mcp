@@ -85,20 +85,53 @@ for _category, _tools in {
 # Tools that actively connect to the target (not passive third-party lookups).
 ACTIVE_TOOLS = {"port_scan", "subdomain_enum", "dns_zone_transfer", "api_discovery", "recon_ip", "browser_eval"}
 BROWSER_TOOLS = {
-    "recon_deep", "browser_open", "browser_extract", "browser_screenshot", "browser_eval",
-    "deep_osint", "browser_search", "browser_crawl", "source_crosscheck", "case_research",
+    "recon_deep",
+    "browser_open",
+    "browser_extract",
+    "browser_screenshot",
+    "browser_eval",
+    "deep_osint",
+    "browser_search",
+    "browser_crawl",
+    "source_crosscheck",
+    "case_research",
 }
 LOCAL_TOOLS = {
-    "jwt_decode", "hash_text", "doctor", "case_create", "case_list", "case_add_fact",
-    "case_note", "case_capture", "case_search", "case_graph", "case_export", "case_image_add",
-    "case_image_similar", "case_image_view", "case_image_crop", "case_image_reverse",
-    "person_dossier", "image_exif",
+    "jwt_decode",
+    "hash_text",
+    "doctor",
+    "case_create",
+    "case_list",
+    "case_add_fact",
+    "case_note",
+    "case_capture",
+    "case_search",
+    "case_graph",
+    "case_export",
+    "case_image_add",
+    "case_image_similar",
+    "case_image_view",
+    "case_image_crop",
+    "case_image_reverse",
+    "person_dossier",
+    "image_exif",
 }
 AUTHORIZED_TOOLS = {"breach_check", "stealer_log_check", "domain_breach_exposure"}
 SLOW_TOOLS = {
-    "recon_domain", "recon_deep", "deep_osint", "browser_crawl", "browser_search",
-    "case_research", "port_scan", "subdomain_enum", "passive_subdomains", "source_crosscheck",
-    "urlscan_search", "username_search", "wayback_urls", "commoncrawl_urls",
+    "recon_domain",
+    "recon_deep",
+    "deep_osint",
+    "browser_crawl",
+    "browser_search",
+    "case_research",
+    "port_scan",
+    "subdomain_enum",
+    "passive_subdomains",
+    "source_crosscheck",
+    "urlscan_search",
+    "username_search",
+    "wayback_urls",
+    "commoncrawl_urls",
 }
 IMAGE_TOOLS = {"browser_screenshot", "case_image_view", "case_image_crop"}
 KEY_REQUIREMENTS = {
@@ -116,13 +149,42 @@ STARTED_AT = time.time()
 def _humanize(name: str) -> str:
     words = name.split("_")
     upper = {
-        "dns": "DNS", "dnssec": "DNSSEC", "dnsbl": "DNSBL", "http": "HTTP", "https": "HTTPS",
-        "ssl": "SSL", "tls": "TLS", "js": "JS", "jwt": "JWT", "api": "API", "url": "URL",
-        "urls": "URLs", "ip": "IP", "asn": "ASN", "cve": "CVE", "npm": "npm", "otx": "OTX",
-        "whois": "WHOIS", "osint": "OSINT", "crtsh": "crt.sh", "exif": "EXIF", "ocr": "OCR",
-        "qr": "QR", "rdap": "RDAP", "axfr": "AXFR", "cname": "CNAME", "txt": "TXT",
-        "bimi": "BIMI", "spf": "SPF", "dmarc": "DMARC", "dkim": "DKIM", "mta": "MTA",
-        "tineye": "TinEye", "shodan": "Shodan", "hibp": "HIBP", "pdf": "PDF",
+        "dns": "DNS",
+        "dnssec": "DNSSEC",
+        "dnsbl": "DNSBL",
+        "http": "HTTP",
+        "https": "HTTPS",
+        "ssl": "SSL",
+        "tls": "TLS",
+        "js": "JS",
+        "jwt": "JWT",
+        "api": "API",
+        "url": "URL",
+        "urls": "URLs",
+        "ip": "IP",
+        "asn": "ASN",
+        "cve": "CVE",
+        "npm": "npm",
+        "otx": "OTX",
+        "whois": "WHOIS",
+        "osint": "OSINT",
+        "crtsh": "crt.sh",
+        "exif": "EXIF",
+        "ocr": "OCR",
+        "qr": "QR",
+        "rdap": "RDAP",
+        "axfr": "AXFR",
+        "cname": "CNAME",
+        "txt": "TXT",
+        "bimi": "BIMI",
+        "spf": "SPF",
+        "dmarc": "DMARC",
+        "dkim": "DKIM",
+        "mta": "MTA",
+        "tineye": "TinEye",
+        "shodan": "Shodan",
+        "hibp": "HIBP",
+        "pdf": "PDF",
     }
     titled = [upper.get(word, word.capitalize()) for word in words]
     # "Recon DNS" reads better than "Recon Dns"; keep the first word plain.
@@ -229,7 +291,9 @@ def _convert_content(items: Iterable[Any]) -> dict[str, Any]:
             data = getattr(item, "data", "") or ""
             mime = getattr(item, "mimeType", None) or "image/png"
             if len(data) > 12 * 1024 * 1024:
-                blocks.append({"kind": "text", "text": f"[image omitted: {len(data)} base64 bytes exceeds the web console limit]"})
+                blocks.append(
+                    {"kind": "text", "text": f"[image omitted: {len(data)} base64 bytes exceeds the web console limit]"}
+                )
             else:
                 blocks.append({"kind": "image", "mime": mime, "data": data})
         else:  # EmbeddedResource and anything future-proof
@@ -456,7 +520,8 @@ def prepare_arguments(tool: dict[str, Any], raw: dict[str, Any]) -> dict[str, An
             raise HTTPException(422, f"invalid value for '{key}': {exc}") from exc
         clean[key] = coerced
     missing = [
-        key for key in schema.get("required", [])
+        key
+        for key in schema.get("required", [])
         if key not in clean or clean[key] is None or clean[key] == "" or clean[key] == []
     ]
     if missing:

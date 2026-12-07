@@ -148,9 +148,7 @@ def _axfr(nameserver: str, domain: str) -> tuple[list[str], bool]:
     for name, node in zone.nodes.items():
         for rdataset in node.rdatasets:
             for rdata in rdataset:
-                rows.append(
-                    f"{name} {rdataset.ttl} {dns.rdatatype.to_text(rdataset.rdtype)} {rdata.to_text()}"
-                )
+                rows.append(f"{name} {rdataset.ttl} {dns.rdatatype.to_text(rdataset.rdtype)} {rdata.to_text()}")
                 if len(rows) >= 300:
                     truncated = True
                     return rows, truncated
@@ -225,7 +223,38 @@ def _expand_permutations(words: list[str], limit: int = 3000) -> list[str]:
     env_words = ("dev", "test", "stage", "staging", "qa", "uat", "prod", "demo", "old", "new", "beta")
     derived: set[str] = set()
     # only permute the most common service words to keep the probe count sane
-    hot = {w for w in words if w in ("api", "app", "web", "www", "mail", "vpn", "admin", "dev", "test", "portal", "auth", "sso", "jenkins", "gitlab", "jira", "docs", "blog", "shop", "cdn", "db", "mysql", "postgres", "redis", "kibana", "grafana")}
+    hot = {
+        w
+        for w in words
+        if w
+        in (
+            "api",
+            "app",
+            "web",
+            "www",
+            "mail",
+            "vpn",
+            "admin",
+            "dev",
+            "test",
+            "portal",
+            "auth",
+            "sso",
+            "jenkins",
+            "gitlab",
+            "jira",
+            "docs",
+            "blog",
+            "shop",
+            "cdn",
+            "db",
+            "mysql",
+            "postgres",
+            "redis",
+            "kibana",
+            "grafana",
+        )
+    }
     for word in hot:
         derived.add(f"{word}2")
         derived.add(f"{word}-old")

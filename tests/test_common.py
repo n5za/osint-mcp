@@ -110,10 +110,13 @@ class RequestRetryTests(unittest.TestCase):
         return httpx.MockTransport(handler), calls
 
     def test_retries_on_503_then_succeeds(self):
-        transport, calls = self._transport([
-            httpx.Response(503),
-            httpx.Response(200, json={"ok": True}),
-        ])
+        transport, calls = self._transport(
+            [
+                httpx.Response(503),
+                httpx.Response(200, json={"ok": True}),
+            ]
+        )
+
         async def run():
             with patch.object(common, "get_client", return_value=httpx.AsyncClient(transport=transport)):
                 with patch.object(common, "assert_public_url", return_value=None):
@@ -126,6 +129,7 @@ class RequestRetryTests(unittest.TestCase):
 
     def test_no_retry_for_post(self):
         transport, calls = self._transport([httpx.Response(503)])
+
         async def run():
             with patch.object(common, "get_client", return_value=httpx.AsyncClient(transport=transport)):
                 with patch.object(common, "assert_public_url", return_value=None):
@@ -136,10 +140,13 @@ class RequestRetryTests(unittest.TestCase):
         self.assertEqual(calls["n"], 1)
 
     def test_retry_after_honoured(self):
-        transport, calls = self._transport([
-            httpx.Response(429, headers={"Retry-After": "1"}),
-            httpx.Response(200),
-        ])
+        transport, calls = self._transport(
+            [
+                httpx.Response(429, headers={"Retry-After": "1"}),
+                httpx.Response(200),
+            ]
+        )
+
         async def run():
             with patch.object(common, "get_client", return_value=httpx.AsyncClient(transport=transport)):
                 with patch.object(common, "assert_public_url", return_value=None):
@@ -157,6 +164,7 @@ class RedirectTests(unittest.TestCase):
             return httpx.Response(200, json={"arrived": True})
 
         transport = httpx.MockTransport(handler)
+
         async def run():
             with patch.object(common, "get_client", return_value=httpx.AsyncClient(transport=transport)):
                 with patch.object(common, "assert_public_url", return_value=None):

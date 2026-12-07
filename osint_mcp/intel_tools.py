@@ -109,8 +109,7 @@ def _otx_pulse(pulse: dict) -> dict:
         "adversary": pulse.get("adversary"),
         "malware_families": (pulse.get("malware_families") or [])[:10],
         "attack_ids": [
-            {"id": item.get("id"), "name": item.get("name")}
-            for item in (pulse.get("attack_ids") or [])[:10]
+            {"id": item.get("id"), "name": item.get("name")} for item in (pulse.get("attack_ids") or [])[:10]
         ],
         "targeted_countries": (pulse.get("targeted_countries") or [])[:10],
         "references": (pulse.get("references") or [])[:5],
@@ -291,7 +290,7 @@ async def virustotal_report(target: str, kind: str = "auto") -> dict:
         return {
             "ok": False,
             "error": "VirusTotal API key not configured",
-            "hint": "Set VIRUSTOTAL_API_KEY or add {\"virustotal\": \"...\"} to ~/.config/osint-mcp/keys.json.",
+            "hint": 'Set VIRUSTOTAL_API_KEY or add {"virustotal": "..."} to ~/.config/osint-mcp/keys.json.',
         }
     resolved_kind, value = _vt_kind(target, kind)
     if not value:
@@ -529,9 +528,7 @@ async def cve_intel(cve_id: str) -> dict:
         except Exception:
             return None
 
-    circl_data, epss_data, kev_data, nvd_data = await asyncio.gather(
-        circl(), epss(), _kev_entry_async(cve), nvd()
-    )
+    circl_data, epss_data, kev_data, nvd_data = await asyncio.gather(circl(), epss(), _kev_entry_async(cve), nvd())
 
     description = None
     cvss = None
@@ -548,7 +545,8 @@ async def cve_intel(cve_id: str) -> dict:
         published = circl_data.get("Published")
         modified = circl_data.get("Modified")
         affected = [
-            item for item in (circl_data.get("vulnerable_product") or circl_data.get("vulnerable_configuration") or [])
+            item
+            for item in (circl_data.get("vulnerable_product") or circl_data.get("vulnerable_configuration") or [])
             if isinstance(item, str)
         ][:30]
 
@@ -953,7 +951,7 @@ async def urlhaus_lookup(target: str) -> dict:
             "needs_key": True,
             "target": target,
             "error": "URLhaus API key not configured (abuse.ch Auth-Key)",
-            "hint": "Create one at https://auth.abuse.ch/ then set URLHAUS_AUTH_KEY or add {\"urlhaus\": \"...\"} to keys.json.",
+            "hint": 'Create one at https://auth.abuse.ch/ then set URLHAUS_AUTH_KEY or add {"urlhaus": "..."} to keys.json.',
         }
     value = (target or "").strip()
     if not value:
@@ -1183,7 +1181,9 @@ async def threat_reputation(target: str) -> dict:
         malicious = int(stats.get("malicious") or 0)
         suspicious = int(stats.get("suspicious") or 0)
         if malicious >= 3:
-            signals.append({"source": "virustotal", "severity": "high", "detail": f"{malicious} engines flag malicious"})
+            signals.append(
+                {"source": "virustotal", "severity": "high", "detail": f"{malicious} engines flag malicious"}
+            )
         elif malicious or suspicious:
             signals.append(
                 {
@@ -1201,7 +1201,9 @@ async def threat_reputation(target: str) -> dict:
             if gn.get("classification") == "malicious":
                 signals.append({"source": "greynoise", "severity": "high", "detail": "classified malicious"})
             elif gn.get("noise"):
-                signals.append({"source": "greynoise", "severity": "medium", "detail": "observed mass-scanning (noise)"})
+                signals.append(
+                    {"source": "greynoise", "severity": "medium", "detail": "observed mass-scanning (noise)"}
+                )
         tor = details.get("tor") or {}
         if tor.get("is_tor_exit"):
             signals.append({"source": "tor", "severity": "medium", "detail": "Tor exit node"})

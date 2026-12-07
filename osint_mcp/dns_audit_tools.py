@@ -24,8 +24,7 @@ def _domain(value: str) -> str:
         raise ValueError("provide a domain name, not an IP address")
     ascii_host = host.encode("idna").decode("ascii")
     if "." not in ascii_host or any(
-        not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label)
-        for label in ascii_host.split(".")
+        not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label) for label in ascii_host.split(".")
     ):
         raise ValueError("provide a valid domain name")
     return ascii_host
@@ -51,9 +50,7 @@ async def dnssec_status(domain: str) -> dict:
     not cryptographic DNSSEC validation.
     """
     target = _domain(domain)
-    (ds, ds_error), (keys, key_error) = await asyncio.gather(
-        _records(target, "DS"), _records(target, "DNSKEY")
-    )
+    (ds, ds_error), (keys, key_error) = await asyncio.gather(_records(target, "DS"), _records(target, "DNSKEY"))
     errors = {k: v for k, v in (("DS", ds_error), ("DNSKEY", key_error)) if v}
     return {
         "ok": not bool(errors),
@@ -81,8 +78,9 @@ async def _doh(provider: str, endpoint: str, domain: str, kind: str) -> dict:
         data = response.json()
         if not isinstance(data, dict) or not isinstance(data.get("Status"), int):
             raise ValueError("invalid DNS response")
-        answers = sorted({str(item.get("data", "")).strip('"').rstrip(".")
-                          for item in data.get("Answer", []) if item.get("data")})
+        answers = sorted(
+            {str(item.get("data", "")).strip('"').rstrip(".") for item in data.get("Answer", []) if item.get("data")}
+        )
         return {"provider": provider, "status": data["Status"], "answers": answers}
     except Exception as exc:
         return {"provider": provider, "error": f"{type(exc).__name__}: {exc}"}
@@ -109,8 +107,9 @@ async def dns_resolver_compare(domain: str, record_type: str = "A") -> dict:
         "domain": target,
         "record_type": kind,
         "resolvers": results,
-        "same_answers": (good[0]["status"], good[0]["answers"]) ==
-                        (good[1]["status"], good[1]["answers"]) if len(good) == 2 else None,
+        "same_answers": (good[0]["status"], good[0]["answers"]) == (good[1]["status"], good[1]["answers"])
+        if len(good) == 2
+        else None,
         "note": "Differences can be normal for geo DNS, load balancing, or resolver policy.",
         "queried_at": utcnow().isoformat(timespec="seconds"),
     }

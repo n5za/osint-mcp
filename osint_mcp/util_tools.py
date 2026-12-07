@@ -54,10 +54,14 @@ async def jwt_decode(token: str) -> dict:
         "signature_present": len(parts) > 2 and bool(parts[2]),
         "times": times,
         "expired": expired,
-        "warnings": [warning for warning in [
-            "alg=none - unsigned token" if str(header.get("alg", "")).lower() == "none" else None,
-            "expired token" if expired else None,
-        ] if warning],
+        "warnings": [
+            warning
+            for warning in [
+                "alg=none - unsigned token" if str(header.get("alg", "")).lower() == "none" else None,
+                "expired token" if expired else None,
+            ]
+            if warning
+        ],
     }
 
 
@@ -179,11 +183,14 @@ async def doctor() -> dict:
     # Python + core deps
     import sys
 
-    check("python", "ok" if sys.version_info >= (3, 10) else "fail",
-          f"{sys.version.split()[0]} (needs 3.10+)")
+    check("python", "ok" if sys.version_info >= (3, 10) else "fail", f"{sys.version.split()[0]} (needs 3.10+)")
     for module_name, label in (
-        ("httpx", "httpx"), ("dns.resolver", "dnspython"), ("bs4", "beautifulsoup4"),
-        ("mcp", "mcp"), ("PIL", "pillow"), ("playwright", "playwright"),
+        ("httpx", "httpx"),
+        ("dns.resolver", "dnspython"),
+        ("bs4", "beautifulsoup4"),
+        ("mcp", "mcp"),
+        ("PIL", "pillow"),
+        ("playwright", "playwright"),
     ):
         try:
             __import__(module_name)
@@ -197,13 +204,19 @@ async def doctor() -> dict:
 
         check("opencv (QR/image)", "ok")
     except Exception:
-        check("opencv (QR/image)", "optional-missing",
-              "pip install 'osint-mcp[image]' to enable QR decode + image preprocessing")
+        check(
+            "opencv (QR/image)",
+            "optional-missing",
+            "pip install 'osint-mcp[image]' to enable QR decode + image preprocessing",
+        )
 
     # Browser
     chrome = browser_tools._chrome_path()
-    check("chromium/chrome", "ok" if chrome else "fail",
-          chrome or "install playwright chromium: playwright install chromium")
+    check(
+        "chromium/chrome",
+        "ok" if chrome else "fail",
+        chrome or "install playwright chromium: playwright install chromium",
+    )
     check("browser headless", "ok", "OSINT_HEADLESS=" + os.environ.get("OSINT_HEADLESS", "1"))
 
     # API keys: which providers are configured. `required` means the tool
@@ -241,9 +254,11 @@ async def doctor() -> dict:
     check("case database", "ok" if db_ok else "fail", detail)
 
     # Safety guards
-    check("ssrf guard", "active" if not allow_private() else "DISABLED",
-          "blocks private/loopback targets" if not allow_private()
-          else "OSINT_ALLOW_PRIVATE=1 - authorized lab use only")
+    check(
+        "ssrf guard",
+        "active" if not allow_private() else "DISABLED",
+        "blocks private/loopback targets" if not allow_private() else "OSINT_ALLOW_PRIVATE=1 - authorized lab use only",
+    )
     from .common import _CACHE, CACHE_MAX_ENTRIES
 
     check("cache", "ok", f"entries={len(_CACHE)}/{CACHE_MAX_ENTRIES}")

@@ -59,9 +59,7 @@ async def urlscan_search(query: str, limit: int = 20) -> dict:
     if not value:
         return {"ok": False, "error": "empty query"}
     limit = max(1, min(int(limit), 100))
-    has_operator = bool(
-        re.search(r"\b(domain|ip|page\.url|filename|hash|asn|server|country|task\.url):", value, re.I)
-    )
+    has_operator = bool(re.search(r"\b(domain|ip|page\.url|filename|hash|asn|server|country|task\.url):", value, re.I))
     if not has_operator:
         if value.startswith(("http://", "https://")):
             value = f'page.url:"{value}"'
@@ -352,7 +350,9 @@ SECRET_PATTERNS = {
     "gitlab_token": re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
     "npm_token": re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"),
     "slack_token": re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),
-    "slack_webhook": re.compile(r"\bhttps://hooks\.slack\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9]{24}\b"),
+    "slack_webhook": re.compile(
+        r"\bhttps://hooks\.slack\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9]{24}\b"
+    ),
     "stripe_live_key": re.compile(r"\bsk_live_[0-9a-zA-Z]{20,}\b"),
     "stripe_webhook_secret": re.compile(r"\bwhsec_[0-9a-zA-Z]{24,}\b"),
     "twilio_key": re.compile(r"\bSK[0-9a-fA-F]{32}\b"),
@@ -575,7 +575,9 @@ def _spec_summary(data: dict) -> dict:
     if isinstance(raw_servers, list):
         servers = [item.get("url") for item in raw_servers if isinstance(item, dict) and item.get("url")][:6]
     security = []
-    raw_security = data.get("components", {}).get("securitySchemes") if isinstance(data.get("components"), dict) else None
+    raw_security = (
+        data.get("components", {}).get("securitySchemes") if isinstance(data.get("components"), dict) else None
+    )
     if isinstance(raw_security, dict):
         for name, scheme in list(raw_security.items())[:10]:
             scheme_type = scheme.get("type") if isinstance(scheme, dict) else None
@@ -636,7 +638,11 @@ def _path_summary(category: str, response) -> dict | None:
     if category == "robots":
         return {
             "lines": len(response.text.splitlines()),
-            "sitemaps": [line.split(":", 1)[1].strip() for line in response.text.splitlines() if line.lower().startswith("sitemap:")][:10],
+            "sitemaps": [
+                line.split(":", 1)[1].strip()
+                for line in response.text.splitlines()
+                if line.lower().startswith("sitemap:")
+            ][:10],
         }
     if category == "sitemap":
         return {"length": len(response.text), "urls": response.text.count("<loc>")}
@@ -866,9 +872,7 @@ async def subdomain_takeover_check(domain: str, limit: int = 100, deep: bool = F
         if not target or "." not in target:
             return {"ok": False, "error": "provide a domain or a comma-separated host list"}
         try:
-            enumeration = await asyncio.wait_for(
-                passive_subdomains(target, limit=limit, deep=deep), timeout=100.0
-            )
+            enumeration = await asyncio.wait_for(passive_subdomains(target, limit=limit, deep=deep), timeout=100.0)
         except asyncio.TimeoutError:
             enumeration = {"ok": False, "error": "subdomain enumeration timed out", "subdomains": []}
         if enumeration.get("ok"):
@@ -1127,10 +1131,7 @@ async def cloud_bucket_check(bucket: str, provider: str = "auto") -> dict:
                         "public_listing": True,
                         "object_count": _xml_text(root, ".//KeyCount"),
                         "truncated": _xml_text(root, ".//IsTruncated"),
-                        "objects": [
-                            _xml_text(item, "Key")
-                            for item in root.findall(".//Contents")[:10]
-                        ],
+                        "objects": [_xml_text(item, "Key") for item in root.findall(".//Contents")[:10]],
                     }
                 )
             elif "NoSuchBucket" in text or "The specified bucket does not exist" in text:
@@ -1164,7 +1165,9 @@ async def cloud_bucket_check(bucket: str, provider: str = "auto") -> dict:
                 entry["exists"] = False
             results.append(entry)
         except Exception as exc:
-            results.append({"provider": "google_cloud_storage", "bucket": name, "error": f"{type(exc).__name__}: {exc}"})
+            results.append(
+                {"provider": "google_cloud_storage", "bucket": name, "error": f"{type(exc).__name__}: {exc}"}
+            )
 
     if provider in ("auto", "azure") and azure_value:
         account, container = azure_value
@@ -1187,12 +1190,17 @@ async def cloud_bucket_check(bucket: str, provider: str = "auto") -> dict:
             if response.status_code == 200 and "<EnumerationResults" in text:
                 root = ET.fromstring(text)
                 entry["public_listing"] = True
-                entry["objects"] = [
-                    _xml_text(item, "Name") for item in root.findall(".//Blob")[:10]
-                ]
+                entry["objects"] = [_xml_text(item, "Name") for item in root.findall(".//Blob")[:10]]
             results.append(entry)
         except Exception as exc:
-            results.append({"provider": "azure_blob", "account": account, "container": container, "error": f"{type(exc).__name__}: {exc}"})
+            results.append(
+                {
+                    "provider": "azure_blob",
+                    "account": account,
+                    "container": container,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
 
     public = [item for item in results if item.get("public_listing")]
     return {

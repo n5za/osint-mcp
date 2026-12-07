@@ -16,11 +16,13 @@ def _b64url(data: bytes) -> str:
 
 class JwtTests(unittest.TestCase):
     def _token(self, header: dict, payload: dict) -> str:
-        return ".".join([
-            _b64url(json.dumps(header).encode()),
-            _b64url(json.dumps(payload).encode()),
-            "sig",
-        ])
+        return ".".join(
+            [
+                _b64url(json.dumps(header).encode()),
+                _b64url(json.dumps(payload).encode()),
+                "sig",
+            ]
+        )
 
     def test_decode_valid_token(self):
         token = self._token({"alg": "HS256"}, {"sub": "u1", "exp": 9999999999})
@@ -81,7 +83,9 @@ class DoctorTests(unittest.TestCase):
 
         proc = subprocess.run(
             [sys.executable, "-m", "osint_mcp", "doctor"],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True,
+            text=True,
+            timeout=120,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr[-500:])
         payload = json.loads(proc.stdout)

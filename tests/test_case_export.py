@@ -27,10 +27,16 @@ class CaseExportTests(unittest.TestCase):
 
     def _populate(self):
         asyncio.run(case_tools.case_note("Export Case", "Amina", "person", "Spotted near the gallery", ""))
-        asyncio.run(case_tools.case_add_fact(
-            "Export Case", "Amina", "visited", "Rabat",
-            source_url="https://example.org/story", evidence="She travelled to Rabat on Friday.",
-        ))
+        asyncio.run(
+            case_tools.case_add_fact(
+                "Export Case",
+                "Amina",
+                "visited",
+                "Rabat",
+                source_url="https://example.org/story",
+                evidence="She travelled to Rabat on Friday.",
+            )
+        )
 
     def test_export_inline(self):
         self._populate()

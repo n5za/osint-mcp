@@ -68,8 +68,9 @@ class SearchFallbackTests(unittest.IsolatedAsyncioTestCase):
                 "results": [{"title": "Example", "url": "https://example.com/", "snippet": "ok"}],
             }
 
-        with patch.object(search_tools, "request", fake_request), patch(
-            "osint_mcp.deep_tools.browser_search", fake_browser
+        with (
+            patch.object(search_tools, "request", fake_request),
+            patch("osint_mcp.deep_tools.browser_search", fake_browser),
         ):
             result = await search_tools.web_search("example domain", max_results=3)
 
