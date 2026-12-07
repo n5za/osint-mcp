@@ -952,7 +952,7 @@ async def urlhaus_lookup(target: str) -> dict:
             "ok": False,
             "needs_key": True,
             "target": target,
-            "error": "URLhaus requires an abuse.ch Auth-Key",
+            "error": "URLhaus API key not configured (abuse.ch Auth-Key)",
             "hint": "Create one at https://auth.abuse.ch/ then set URLHAUS_AUTH_KEY or add {\"urlhaus\": \"...\"} to keys.json.",
         }
     value = (target or "").strip()

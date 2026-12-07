@@ -177,6 +177,26 @@ async def web_search(query: str, max_results: int = 10) -> dict:
             }
         errors.append(f"{engine}: no results parsed")
 
+    # DuckDuckGo frequently answers automated HTTP clients with a 202 bot
+    # challenge. Chromium is already a dependency for the browser tools, so use
+    # it as a last resort instead of failing the whole search.
+    if os.environ.get("OSINT_SEARCH_BROWSER_FALLBACK", "1").strip().lower() not in ("0", "false", "no", "off"):
+        try:
+            from .deep_tools import browser_search
+
+            fallback = await browser_search(query, engine="auto", limit=limit)
+            if fallback.get("ok") and fallback.get("results"):
+                return {
+                    **fallback,
+                    "fallback": "browser",
+                    "engines_tried": [*engines_tried, f"browser:{fallback.get('engine', 'auto')}"],
+                    "details": errors,
+                    "note": "HTTP search engines were challenged; results came from a headless browser.",
+                }
+            errors.append(f"browser fallback: {fallback.get('error') or 'no results'}")
+        except Exception as exc:
+            errors.append(f"browser fallback: {type(exc).__name__}: {exc}")
+
     return {
         "ok": False,
         "query": query,

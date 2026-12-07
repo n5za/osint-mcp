@@ -166,6 +166,45 @@ print(asyncio.run(dns_lookup("example.com", "A")))
 PY
 ```
 
+## Local web console
+
+**SIGNAL** is an optional local UI for the same 88 tools. It runs in-process on top of the existing FastMCP server, keeps job history in memory, and serves every asset from the package — no CDN, no telemetry, no build step.
+
+```bash
+pip install "osint-mcp[web]"     # or: pip install -e ".[web]"
+osint-mcp web                    # opens http://127.0.0.1:8787
+```
+
+Equivalent entry point and options:
+
+```bash
+osint-mcp-web --host 127.0.0.1 --port 8787 --no-open
+```
+
+![SIGNAL command center with target console, engine panel and recent activity](docs/webui-command-center.png)
+
+What is in the console:
+
+- **Command Center** — paste a domain, IP, URL, email, handle, or social profile URL. Instagram, X, GitHub, TikTok, Threads, Facebook, and Reddit profile URLs open in `browser_open` so the signed-out page is rendered and captured; handles go to `username_search` from the toolbox. Every detected target shows the tool it will run before anything executes, and tool coverage links straight into a filtered toolbox.
+- **Toolbox and runner** — all 88 tools, schema-driven forms, pins, modes, per-run timeouts, cancel, and Smart / JSON / Raw result views. Image-returning tools render inline, including headless-browser screenshots; uploads are copied into the private case directory.
+- **Playbooks** — the repeatable first-pass, web-surface, API, reputation, identity, browser, image, and case flows, with every step prefilled.
+- **Cases** — the local SQLite evidence graph on a force-directed canvas with pan, zoom, drag, node inspection, facts, sources, observations, and full-text search.
+- **Runs and Diagnostics** — bounded job history that reopens arguments and results, plus the same dependency, key, browser, database, and SSRF checks as `osint-mcp doctor`.
+- **Keyboard-first** — `⌘K` command palette, `1`–`6` sections, `/` toolbox search, `⌘↵` run, `Esc` close.
+
+![SIGNAL tool runner with schema-driven arguments and a local result](docs/webui-runner.png)
+
+![SIGNAL case graph with entities, sources and sourced relationships](docs/webui-case-graph.png)
+
+The server binds to loopback by default. For a non-loopback bind, set a shared token; every `/api` route then requires it, while the static shell stays public so the unlock screen can render:
+
+```bash
+export OSINT_WEB_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+osint-mcp web --host 0.0.0.0
+```
+
+The console applies a strict CSP, no CORS, `X-Frame-Options: DENY`, and the same SSRF guard as the CLI tools. Job output stays in process memory and disappears when the console stops; case data stays in `OSINT_CASES_DB`.
+
 ## Choose a workflow
 
 The full generated reference lives in [`docs/TOOL_CATALOG.md`](docs/TOOL_CATALOG.md). Highlights:
@@ -258,7 +297,7 @@ The names below are the registered MCP tool names. Arguments and result schemas 
 
 | Tools | Purpose |
 |---|---|
-| `web_search`, `google_dorks`, `github_search` | Web search, prepared search queries, and public GitHub search. |
+| `web_search`, `google_dorks`, `github_search` | Web search, prepared search queries, and public GitHub search. `web_search` falls back to the headless browser when DuckDuckGo challenges plain HTTP clients. |
 | `urlscan_search`, `commoncrawl_urls` | Public scan and archive indexes. |
 | `js_recon`, `api_discovery`, `well_known` | JavaScript clues, API paths, and well-known endpoints. |
 | `subdomain_takeover_check`, `favicon_hash`, `cloud_bucket_check` | Dangling DNS signals, favicon pivot, and public bucket checks. |
@@ -298,8 +337,12 @@ No key is required to start. Set environment variables for extra provider covera
 | `OTX_API_KEY` | AlienVault OTX coverage. |
 | `VIRUSTOTAL_API_KEY` | VirusTotal reports. |
 | `GREYNOISE_API_KEY` | Optional GreyNoise access. |
-| `URLHAUS_API_KEY` | URLhaus API access. |
+| `URLHAUS_API_KEY` | URLhaus API access. Required by `urlhaus_lookup`. |
 | `TINEYE_API_KEY` | Paid TinEye reverse-image API; returns matching-image page backlinks. |
+
+`urlhaus_lookup` and `virustotal_report` have no keyless mode. Without the
+matching key they return `needs_key` with setup instructions, and the console
+marks them with a **key** badge.
 
 ```bash
 mkdir -p ~/.config/osint-mcp
@@ -363,7 +406,8 @@ osint_mcp/
 ├── identity_tools.py   # username and email context
 ├── browser_tools.py    # Playwright browser tools
 ├── deep_tools.py       # deep research and image analysis
-└── util_tools.py       # local utilities
+├── util_tools.py       # local utilities
+└── webui/              # local FastAPI console + static SIGNAL app
 ```
 
 ## Responsible use

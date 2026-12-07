@@ -206,17 +206,25 @@ async def doctor() -> dict:
           chrome or "install playwright chromium: playwright install chromium")
     check("browser headless", "ok", "OSINT_HEADLESS=" + os.environ.get("OSINT_HEADLESS", "1"))
 
-    # API keys: which providers are configured
+    # API keys: which providers are configured. `required` means the tool
+    # cannot run at all without a key; the rest degrade to a keyless mode.
+    required_keys = {"urlhaus", "virustotal"}
     for provider, purpose in (
         ("github", "github_search, higher rate limits"),
         ("hibp", "breach_check, stealer_log_check, domain_breach_exposure"),
         ("otx", "otx_domain"),
-        ("virustotal", "virustotal_report"),
+        ("virustotal", "virustotal_report (required)"),
         ("greynoise", "greynoise_ip"),
-        ("urlhaus", "urlhaus_lookup"),
+        ("urlhaus", "urlhaus_lookup (required)"),
         ("tineye", "case_image_reverse (paid API)"),
     ):
-        check(f"key:{provider}", "ok" if api_key(provider) else "keyless", purpose)
+        if api_key(provider):
+            state = "ok"
+        elif provider in required_keys:
+            state = "needs-key"
+        else:
+            state = "keyless"
+        check(f"key:{provider}", state, purpose)
 
     # Case database
     db_path = case_tools._db_path()

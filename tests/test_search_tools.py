@@ -48,6 +48,36 @@ class ParseTests(unittest.TestCase):
         self.assertFalse(search_tools._blocked_page("<html>normal</html>"))
 
 
+class SearchFallbackTests(unittest.IsolatedAsyncioTestCase):
+    async def test_browser_fallback_when_http_is_challenged(self):
+        from unittest.mock import patch
+
+        class Response:
+            status_code = 202
+            text = "challenge"
+
+        async def fake_request(*_args, **_kwargs):
+            return Response()
+
+        async def fake_browser(query, engine="auto", limit=10):
+            return {
+                "ok": True,
+                "engine": "duckduckgo",
+                "query": query,
+                "count": 1,
+                "results": [{"title": "Example", "url": "https://example.com/", "snippet": "ok"}],
+            }
+
+        with patch.object(search_tools, "request", fake_request), patch(
+            "osint_mcp.deep_tools.browser_search", fake_browser
+        ):
+            result = await search_tools.web_search("example domain", max_results=3)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["fallback"], "browser")
+        self.assertEqual(result["results"][0]["url"], "https://example.com/")
+
+
 class DorksTests(unittest.TestCase):
     def test_dork_categories_render_domain(self):
         import asyncio
