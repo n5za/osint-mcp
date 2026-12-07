@@ -37,6 +37,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
 from ..app import INSTRUCTIONS
+from ..app import TOOLS as REGISTERED_TOOLS
 from ..app import mcp as MCP
 from ..common import allow_private, api_key
 
@@ -72,7 +73,7 @@ for _category, _tools in {
     "ip": "ip_intel asn_lookup reverse_ip port_scan ip_whois peeringdb_network",
     "surface": "http_fetch http_headers_audit tech_fingerprint extract_links page_metadata js_recon api_discovery well_known commoncrawl_urls urlscan_search subdomain_takeover_check favicon_hash cloud_bucket_check",
     "intel": "otx_domain virustotal_report cve_intel threat_reputation dnsbl_check tor_exit_check greynoise_ip urlhaus_lookup openphish_check",
-    "identity": "username_search email_intel breach_check breach_catalog stealer_log_check domain_breach_exposure breach_providers",
+    "identity": "username_profile email_profile identity_lookup username_search email_intel breach_check breach_catalog stealer_log_check domain_breach_exposure breach_providers",
     "email": "email_security",
     "search": "web_search google_dorks github_search hackernews_search grep_app_search bluesky_profile npm_search",
     "browser": "browser_open browser_extract browser_screenshot browser_eval deep_osint browser_search browser_crawl source_crosscheck image_analyze image_exif",
@@ -130,6 +131,9 @@ SLOW_TOOLS = {
     "source_crosscheck",
     "urlscan_search",
     "username_search",
+    "username_profile",
+    "email_profile",
+    "identity_lookup",
     "wayback_urls",
     "commoncrawl_urls",
 }
@@ -803,7 +807,7 @@ def main(argv: list[str] | None = None) -> int:
 
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}"
     print(f"OSINT MCP console → {url}")
-    print(f"  tools: 88 · case db: {_case_db_path()}")
+    print(f"  tools: {len(REGISTERED_TOOLS)} · case db: {_case_db_path()}")
     print("  Ctrl+C to stop. Use only on authorized targets.")
 
     if not args.no_open:

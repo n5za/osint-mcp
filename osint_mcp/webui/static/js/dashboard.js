@@ -7,8 +7,8 @@
     domain: { tool: "recon_domain", field: "domain", hint: "example.com", placeholder: "example.com" },
     ip: { tool: "recon_ip", field: "ip", hint: "8.8.8.8", placeholder: "8.8.8.8" },
     url: { tool: "http_headers_audit", field: "url", hint: "https://example.com", placeholder: "https://example.com/path" },
-    username: { tool: "username_search", field: "username", hint: "nasa", placeholder: "handle (without @)" },
-    email: { tool: "email_intel", field: "email", hint: "name@example.com", placeholder: "name@example.com" },
+    username: { tool: "identity_lookup", field: "identifier", hint: "nasa", placeholder: "handle, @handle, or email" },
+    email: { tool: "identity_lookup", field: "identifier", hint: "name@example.com", placeholder: "name@example.com" },
   };
 
   function detectTarget(value) {
@@ -149,7 +149,7 @@
         ${S.pageHead({
           eyebrow: "local intelligence console",
           title: "Start with a <span class=\"accent\">target.</span>",
-          sub: "Eighty-eight reconnaissance tools, one keyboard-first console. Passive by default, active only with authorization — all evidence stays on this machine.",
+          sub: "Ninety-one reconnaissance tools, one keyboard-first console. Passive by default, active only with authorization — all evidence stays on this machine.",
           actions: `<button class="btn" onclick="SIGNAL.navigate('#/tools')">${S.icon("wrench")}Browse toolbox</button><button class="btn btn-primary" onclick="SIGNAL.navigate('#/cases')">${S.icon("plus")}New case</button>`,
         })}
         <div class="hero-grid">
@@ -178,7 +178,7 @@
               <button class="hint-chip" data-example="https://www.instagram.com/example/">profile URL</button>
             </div>
             <p class="target-detect" id="targetDetect"><span class="pulse-dot"></span>Auto-classification ready — paste a profile URL, domain, IP or handle.</p>
-            <p class="engine-note">The console picks the narrowest first-pass tool: domain recon, IP recon, header audit, a rendered social profile or email intel. Profile URLs open in the browser tool; run <code>username_search</code> from the toolbox for cross-platform handles.</p>
+            <p class="engine-note">The console picks the narrowest first-pass tool: domain recon, IP recon, header audit, a rendered social profile or a full identity lookup. Profile URLs open in the browser tool; handles and emails run <code>identity_lookup</code> for rich profiles plus broad existence checks.</p>
             ${coverageGrid(meta)}
           </div>
           <div class="hero-side">
@@ -205,8 +205,8 @@
     const detect = S.$("#targetDetect");
     const HINT = {
       domain: ["Domain", "recon_domain"], ip: ["IP address", "recon_ip"],
-      url: ["URL", "http_headers_audit"], username: ["Handle", "username_search"],
-      email: ["Email", "email_intel"],
+      url: ["URL", "http_headers_audit"], username: ["Handle", "identity_lookup"],
+      email: ["Email", "identity_lookup"],
     };
     const paintHint = () => {
       if (!detect) return;

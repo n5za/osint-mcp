@@ -273,27 +273,61 @@ def _address_is_private(ip: str) -> bool:
     )
 
 
-_DNS_CACHE: dict[str, tuple[float, list[str]]] = {}
+_DNS_CACHE: dict[str, tuple[float, list[str], float]] = {}
+_DNS_INFLIGHT: dict[str, asyncio.Task[list[str]]] = {}
 _DNS_CACHE_TTL = 120.0
+_DNS_FAILURE_TTL = 30.0
+_DNS_LOOKUP_TIMEOUT = 5.0
+_DNS_MAX_ENTRIES = 1024
+_DNS_MAX_INFLIGHT = 256
+
+
+async def _resolve_host_uncached(host: str) -> list[str]:
+    loop = asyncio.get_running_loop()
+    try:
+        infos = await asyncio.wait_for(
+            loop.run_in_executor(None, socket.getaddrinfo, host, None),
+            timeout=_DNS_LOOKUP_TIMEOUT,
+        )
+        addresses = sorted({info[4][0] for info in infos})
+    except Exception:
+        addresses = []
+    ttl = _DNS_CACHE_TTL if addresses else _DNS_FAILURE_TTL
+    _DNS_CACHE[host] = (time.time(), addresses, ttl)
+    if len(_DNS_CACHE) > _DNS_MAX_ENTRIES:
+        now = time.time()
+        stale = [key for key, value in _DNS_CACHE.items() if now - value[0] >= value[2]]
+        for key in stale:
+            _DNS_CACHE.pop(key, None)
+    return addresses
 
 
 async def resolve_hosts(host: str) -> list[str]:
-    """Resolve a hostname to IP addresses with a short cache (guard helper)."""
+    """Resolve a hostname once per TTL, sharing in-flight lookups.
+
+    Concurrent tools frequently hit the same hosts (``github.com``, ``reddit.com``)
+    at the same time. Single-flight resolution avoids duplicate blocking DNS reads
+    and keeps the SSRF guard from starving scarce worker threads on slow resolvers.
+    Failures are cached briefly too, so an unreachable host is not retried by every
+    subsequent request in the same investigation.
+    """
+    host = (host or "").lower().rstrip(".")
+    if not host:
+        return []
     cached = _DNS_CACHE.get(host)
     now = time.time()
-    if cached and now - cached[0] < _DNS_CACHE_TTL:
+    if cached and now - cached[0] < cached[2]:
         return cached[1]
-    loop = asyncio.get_running_loop()
-    try:
-        infos = await loop.run_in_executor(None, socket.getaddrinfo, host, None)
-        addresses = sorted({info[4][0] for info in infos})
-    except OSError:
-        addresses = []
-    if addresses:
-        _DNS_CACHE[host] = (now, addresses)
-        if len(_DNS_CACHE) > 1024:  # bound the resolver cache too
-            _DNS_CACHE.clear()
-    return addresses
+    task = _DNS_INFLIGHT.get(host)
+    if task is None:
+        if len(_DNS_INFLIGHT) >= _DNS_MAX_INFLIGHT:
+            finished = [key for key, item in _DNS_INFLIGHT.items() if item.done()]
+            for key in finished:
+                _DNS_INFLIGHT.pop(key, None)
+        task = asyncio.create_task(_resolve_host_uncached(host))
+        _DNS_INFLIGHT[host] = task
+        task.add_done_callback(lambda _: _DNS_INFLIGHT.pop(host, None))
+    return await asyncio.shield(task)
 
 
 async def assert_public_url(url: str) -> None:

@@ -9,7 +9,7 @@
 
   const NAV = [
     { id: "dashboard", label: "Command Center", icon: "grid", hint: "target console & activity" },
-    { id: "tools", label: "Toolbox", icon: "wrench", hint: "all 88 tools" },
+    { id: "tools", label: "Toolbox", icon: "wrench", hint: "all tools" },
     { id: "playbooks", label: "Playbooks", icon: "book", hint: "repeatable flows" },
     { id: "cases", label: "Cases", icon: "folder", hint: "local evidence graph" },
     { id: "runs", label: "Runs", icon: "clock", hint: "job history" },

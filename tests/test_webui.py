@@ -33,21 +33,26 @@ def _wait_for_job(client: TestClient, job_id: str, timeout: float = 10.0) -> dic
 
 def test_meta_catalog_is_complete(client):
     meta = client.get("/api/meta").json()
-    assert meta["toolCount"] == 88
+    assert meta["toolCount"] == 91
     assert meta["version"] == osint_mcp.__version__
     counts = {category["id"]: category["count"] for category in meta["categories"]}
-    assert sum(counts.values()) == 88
+    assert sum(counts.values()) == 91
     assert counts["browser"] == 10
+    assert counts["identity"] == 10
     assert set(counts) == {category["id"] for category in server.CATEGORIES}
 
 
 def test_tool_list_matches_catalog(client):
     tools = client.get("/api/tools").json()
-    assert tools["count"] == 88
+    assert tools["count"] == 91
     by_name = {tool["name"]: tool for tool in tools["tools"]}
     assert "hash_text" in by_name
     assert by_name["hash_text"]["category"] == "utility"
     assert by_name["username_search"]["category"] == "identity"
+    assert by_name["username_profile"]["category"] == "identity"
+    assert by_name["identity_lookup"]["category"] == "identity"
+    assert by_name["email_profile"]["category"] == "identity"
+    assert by_name["identity_lookup"]["defaultTimeout"] == 300
     assert by_name["browser_screenshot"]["returnsImage"] is True
     assert by_name["breach_check"]["requiresAuthorization"] is True
     assert by_name["port_scan"]["mode"] == "active"
@@ -64,7 +69,7 @@ def test_index_and_static_assets(client):
     for name in ("core.js", "runner.js", "cases.js", "palette.js", "boot.js"):
         assert client.get(f"/assets/js/{name}").status_code == 200
     assert client.get("/favicon.svg").status_code == 200
-    assert client.get("/healthz").json() == {"ok": True, "tools": 88}
+    assert client.get("/healthz").json() == {"ok": True, "tools": 91}
 
 
 def test_security_headers(client):
@@ -142,7 +147,7 @@ def test_token_gate(monkeypatch, tmp_path):
         assert guarded.get("/api/meta", headers={"x-osint-token": "wrong"}).status_code == 401
         ok = guarded.get("/api/meta", headers={"x-osint-token": "s3cret"})
         assert ok.status_code == 200
-        assert ok.json()["toolCount"] == 88
+        assert ok.json()["toolCount"] == 91
         # Static shell stays public so the gate can be rendered.
         assert guarded.get("/").status_code == 200
 
