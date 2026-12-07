@@ -2,7 +2,7 @@
 
 # Tool catalog
 
-88 tools as registered in `osint_mcp/app.py`. Regenerate with:
+91 tools as registered in `osint_mcp/app.py`. Regenerate with:
 
 ```bash
 python scripts/gen_catalog.py
@@ -91,6 +91,9 @@ python scripts/gen_catalog.py
 
 | Tool | Description |
 |---|---|
+| `username_profile` | Scrape rich public profile data for one handle across 14 platforms |
+| `email_profile` | Scrape public identity signals for an email: Gravatar, GitHub commits and exposure |
+| `identity_lookup` | One-stop identity lookup: email or handle, rich profiles plus existence checks |
 | `username_search` | Check whether a username exists on ~25 platforms (GitHub, GitLab, Reddit, Telegram...) |
 | `email_intel` | Profile an email: syntax, MX/SPF/DMARC, disposable check, Gravatar, breaches |
 

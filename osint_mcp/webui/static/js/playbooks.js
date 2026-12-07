@@ -57,13 +57,26 @@
       ],
     },
     {
+      id: "identity-deep",
+      tag: "people",
+      title: "Identity deep scrape",
+      blurb: "Turn a handle or email into a public profile: names, bios, avatars, followers, websites and linked accounts — then widen with existence checks.",
+      steps: [
+        { tool: "identity_lookup", note: "auto email or handle" },
+        { tool: "username_profile", note: "rich profiles across 14 platforms" },
+        { tool: "email_profile", note: "Gravatar + GitHub linkage" },
+        { tool: "username_search", note: "broad platform existence" },
+        { tool: "email_intel", note: "mail-domain posture" },
+      ],
+    },
+    {
       id: "identity-exposure",
       tag: "people & leaks",
       title: "Identity & exposure",
       blurb: "Profile a handle or email and check exposure across public breaches. Metadata only, authorization required for personal identifiers.",
       steps: [
-        { tool: "username_search", note: "handle across sites" },
-        { tool: "email_intel", note: "MX, gravatar, breaches" },
+        { tool: "identity_lookup", note: "rich profile + existence" },
+        { tool: "email_profile", note: "Gravatar, GitHub, exposure" },
         { tool: "breach_check", note: "authorized lookups only" },
         { tool: "stealer_log_check", note: "metadata, never credentials" },
         { tool: "domain_breach_exposure", note: "domain-wide exposure" },

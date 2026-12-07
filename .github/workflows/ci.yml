@@ -49,7 +49,7 @@ jobs:
           import asyncio
           from osint_mcp.app import mcp
           n = len(asyncio.run(mcp.list_tools()))
-          assert n >= 88, f"expected >= 88 tools, got {n}"
+          assert n >= 91, f"expected >= 91 tools, got {n}"
           print(f"tool count OK: {n}")
           PY
 

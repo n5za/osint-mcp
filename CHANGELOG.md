@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] - 2026-12-07
+
+### Added
+
+- **Identity scraping tools** — three tools that turn a handle or email into a public profile instead of a bare existence check.
+  - `username_profile` — rich public profiles across 14 keyless sources (GitHub, GitLab, Codeberg, Dev.to, Docker Hub, Hacker News, Keybase, Gravatar, Hugging Face, Lichess, Mastodon, Reddit, Stack Exchange, Telegram): names, bios, avatars, locations, websites, public emails, companies, follower counts, and linked accounts. Per-source status distinguishes `found`, `not_found`, `blocked`, and `error`, so a Cloudflare 403 is never reported as absence.
+  - `email_profile` — Gravatar profile and verified linked accounts, GitHub commit-author matches and account search, mail-domain posture (MX/SPF/DMARC/accepts-email), and optional breach metadata via XposedOrNot and HIBP; `authorized=True` is required for exposure lookups. EmailRep enrichment appears when a key is configured.
+  - `identity_lookup` — one-stop entry point that auto-detects an email, `@handle`, bare handle, or profile URL, then runs the right combination of rich profile scraping and broad platform existence checks.
+- Web console: handles and emails now route to `identity_lookup` from the Command Center, with a new **Identity deep scrape** playbook and the three tools registered in the identity category.
+- `tests/test_identity_tools.py` — offline mocked coverage for profile normalization, Gravatar/GitHub linkage, breach gating, and email/URL auto-detection.
+
+### Changed
+
+- Version bumped to `2.2.0`; documented tool count is now **91**.
+- README, CONTRIBUTING, CI count check, package metadata, the web console catalogue, and the generated tool catalog all reflect the new count.
+- `username_search` and `email_intel` remain available for backward compatibility.
+
 ## [2.1.0] - 2026-12-07
 
 ### Added

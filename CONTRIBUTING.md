@@ -1,6 +1,6 @@
 # Contributing to OSINT MCP
 
-Thank you for considering a contribution! This project is a local-first OSINT MCP server: 88 tools exposed over stdio, with a private evidence graph for investigations.
+Thank you for considering a contribution! This project is a local-first OSINT MCP server: 91 tools exposed over stdio, with a private evidence graph for investigations.
 
 ## Development setup
 
@@ -32,7 +32,7 @@ print(len(asyncio.run(mcp.list_tools())))
 PY
 ```
 
-The last command must print the current tool count documented in the README (88). If you added or removed a tool, update `README.md` and `docs/` accordingly.
+The last command must print the current tool count documented in the README (91). If you added or removed a tool, update `README.md` and `docs/` accordingly.
 
 ## Code style
 
