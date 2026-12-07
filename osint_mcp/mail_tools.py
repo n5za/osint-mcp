@@ -98,11 +98,7 @@ def _spf_summary(records: list[str]) -> dict:
     qualifier = "+"
     if all_mechanism and all_mechanism[0] in "+-~?":
         qualifier = all_mechanism[0]
-    includes = [
-        item.split(":", 1)[1]
-        for item in mechanisms
-        if item.lower().startswith("include:") and ":" in item
-    ]
+    includes = [item.split(":", 1)[1] for item in mechanisms if item.lower().startswith("include:") and ":" in item]
     lookup_mechanisms = [
         item
         for item in mechanisms
@@ -178,7 +174,9 @@ def _caa_summary(domain: str) -> dict:
                 {
                     "flags": record.flags,
                     "tag": record.tag.decode("utf-8", "replace") if isinstance(record.tag, bytes) else str(record.tag),
-                    "value": record.value.decode("utf-8", "replace") if isinstance(record.value, bytes) else str(record.value),
+                    "value": record.value.decode("utf-8", "replace")
+                    if isinstance(record.value, bytes)
+                    else str(record.value),
                 }
             )
         except Exception:
@@ -289,9 +287,7 @@ async def email_security(domain: str) -> dict:
             mx.append({"raw": str(record)})
     mx.sort(key=lambda item: item.get("priority", 9999))
 
-    dkim_results = await asyncio.gather(
-        *(_dkim_lookup(target, selector) for selector in DKIM_SELECTORS)
-    )
+    dkim_results = await asyncio.gather(*(_dkim_lookup(target, selector) for selector in DKIM_SELECTORS))
     dkim = [item for item in dkim_results if item]
 
     spf = _spf_summary(domain_txt)

@@ -1,4 +1,4 @@
-"""``python -m osint_mcp`` / ``osint-mcp`` entrypoint (stdio transport + doctor CLI)."""
+"""``python -m osint_mcp`` / ``osint-mcp`` entrypoint (stdio transport + web console + doctor)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,12 @@ def _run_doctor() -> int:
 
 
 def main() -> None:
+    argv = sys.argv[1:]
+    if argv and argv[0] == "web":
+        from .webui.server import main as web_main
+
+        sys.exit(web_main(argv[1:]))
+
     parser = argparse.ArgumentParser(prog="osint-mcp", description="OSINT MCP server (stdio)")
     parser.add_argument("--doctor", action="store_true", help="run self-diagnostics and exit")
     args, _unknown = parser.parse_known_args()

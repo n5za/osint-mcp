@@ -229,6 +229,7 @@ def _is_blocked(text: str) -> bool:
         marker in lowered for marker in ("access denied", "enable javascript", "cloudflare")
     )
 
+
 SKIP_EXTENSIONS = (
     ".pdf",
     ".zip",
@@ -260,45 +261,280 @@ SKIP_EXTENSIONS = (
 # Text domains are noisy in documentation/code pages. Accept all two-letter
 # country TLDs, plus common generic TLDs; reject code-looking suffixes.
 KNOWN_TLDS = {
-    "com", "org", "net", "edu", "gov", "mil", "int", "info", "biz", "name",
-    "pro", "mobi", "asia", "app", "dev", "cloud", "tech", "online", "site",
-    "store", "shop", "blog", "news", "media", "agency", "digital", "solutions",
-    "systems", "network", "security", "email", "social", "link", "live", "life",
-    "world", "today", "space", "website", "xyz", "top", "icu", "vip", "club",
-    "work", "art", "fun", "wiki", "zone", "city", "land", "moe", "page",
-    "travel", "museum", "aero", "coop", "jobs", "tel", "cat", "post", "xxx",
-    "recipes", "photography", "international", "technology", "consulting",
-    "ventures", "capital", "finance", "financial", "bank", "insurance", "law",
-    "legal", "health", "care", "clinic", "hospital", "pharmacy", "school",
-    "university", "academy", "education", "training", "courses", "science",
-    "engineering", "software", "codes", "computer", "hosting", "domains",
-    "market", "sale", "deals", "free", "download", "video", "audio", "music",
-    "movie", "film", "photo", "pics", "gallery", "design", "studio", "events",
-    "holiday", "hotel", "restaurant", "cafe", "bar", "food", "menu", "coffee",
-    "beer", "wine", "farm", "garden", "flowers", "pets", "vet", "fashion",
-    "shoes", "jewelry", "watches", "toys", "games", "gaming", "bet", "poker",
-    "casino", "money", "cash", "credit", "loan", "mortgage", "realestate",
-    "properties", "rentals", "apartments", "house", "construction", "builders",
-    "plumbing", "electrician", "cleaning", "repair", "auto", "cars", "bikes",
-    "boats", "yachts", "flights", "tours", "taxi", "transport", "logistics",
-    "shipping", "courier", "delivery", "storage", "moving", "relocation",
-    "attorney", "lawyer", "accountant", "tax", "coach", "fitness", "gym",
-    "yoga", "spa", "beauty", "hair", "nails", "tattoo", "wedding", "party",
-    "catering", "videography", "marketing", "advertising", "seo", "web",
-    "chat", "dating", "community", "forum", "review", "reviews", "guide",
-    "tips", "help", "support", "service", "services", "tools",
+    "com",
+    "org",
+    "net",
+    "edu",
+    "gov",
+    "mil",
+    "int",
+    "info",
+    "biz",
+    "name",
+    "pro",
+    "mobi",
+    "asia",
+    "app",
+    "dev",
+    "cloud",
+    "tech",
+    "online",
+    "site",
+    "store",
+    "shop",
+    "blog",
+    "news",
+    "media",
+    "agency",
+    "digital",
+    "solutions",
+    "systems",
+    "network",
+    "security",
+    "email",
+    "social",
+    "link",
+    "live",
+    "life",
+    "world",
+    "today",
+    "space",
+    "website",
+    "xyz",
+    "top",
+    "icu",
+    "vip",
+    "club",
+    "work",
+    "art",
+    "fun",
+    "wiki",
+    "zone",
+    "city",
+    "land",
+    "moe",
+    "page",
+    "travel",
+    "museum",
+    "aero",
+    "coop",
+    "jobs",
+    "tel",
+    "cat",
+    "post",
+    "xxx",
+    "recipes",
+    "photography",
+    "international",
+    "technology",
+    "consulting",
+    "ventures",
+    "capital",
+    "finance",
+    "financial",
+    "bank",
+    "insurance",
+    "law",
+    "legal",
+    "health",
+    "care",
+    "clinic",
+    "hospital",
+    "pharmacy",
+    "school",
+    "university",
+    "academy",
+    "education",
+    "training",
+    "courses",
+    "science",
+    "engineering",
+    "software",
+    "codes",
+    "computer",
+    "hosting",
+    "domains",
+    "market",
+    "sale",
+    "deals",
+    "free",
+    "download",
+    "video",
+    "audio",
+    "music",
+    "movie",
+    "film",
+    "photo",
+    "pics",
+    "gallery",
+    "design",
+    "studio",
+    "events",
+    "holiday",
+    "hotel",
+    "restaurant",
+    "cafe",
+    "bar",
+    "food",
+    "menu",
+    "coffee",
+    "beer",
+    "wine",
+    "farm",
+    "garden",
+    "flowers",
+    "pets",
+    "vet",
+    "fashion",
+    "shoes",
+    "jewelry",
+    "watches",
+    "toys",
+    "games",
+    "gaming",
+    "bet",
+    "poker",
+    "casino",
+    "money",
+    "cash",
+    "credit",
+    "loan",
+    "mortgage",
+    "realestate",
+    "properties",
+    "rentals",
+    "apartments",
+    "house",
+    "construction",
+    "builders",
+    "plumbing",
+    "electrician",
+    "cleaning",
+    "repair",
+    "auto",
+    "cars",
+    "bikes",
+    "boats",
+    "yachts",
+    "flights",
+    "tours",
+    "taxi",
+    "transport",
+    "logistics",
+    "shipping",
+    "courier",
+    "delivery",
+    "storage",
+    "moving",
+    "relocation",
+    "attorney",
+    "lawyer",
+    "accountant",
+    "tax",
+    "coach",
+    "fitness",
+    "gym",
+    "yoga",
+    "spa",
+    "beauty",
+    "hair",
+    "nails",
+    "tattoo",
+    "wedding",
+    "party",
+    "catering",
+    "videography",
+    "marketing",
+    "advertising",
+    "seo",
+    "web",
+    "chat",
+    "dating",
+    "community",
+    "forum",
+    "review",
+    "reviews",
+    "guide",
+    "tips",
+    "help",
+    "support",
+    "service",
+    "services",
+    "tools",
 }
 
 # Common code identifiers that look like a TLD in `object.method` snippets.
 CODE_TLDS = {
-    "run", "build", "skip", "ctrl", "get", "set", "map", "filter", "read",
-    "write", "open", "close", "main", "test", "call", "json", "text", "data",
-    "value", "items", "keys", "dict", "list", "str", "int", "float", "bool",
-    "none", "true", "false", "js", "ts", "py", "html", "css", "sh", "exe",
-    "dll", "so", "dylib", "lock", "log", "tmp", "temp", "old", "new",
-    "backup", "min", "prod", "local", "localhost", "example", "invalid",
-    "clientsconnect", "tool", "md", "yml", "yaml", "toml", "ini", "cfg",
-    "conf", "env", "sql", "tsx", "jsx", "vue", "svelte", "rb", "php",
+    "run",
+    "build",
+    "skip",
+    "ctrl",
+    "get",
+    "set",
+    "map",
+    "filter",
+    "read",
+    "write",
+    "open",
+    "close",
+    "main",
+    "test",
+    "call",
+    "json",
+    "text",
+    "data",
+    "value",
+    "items",
+    "keys",
+    "dict",
+    "list",
+    "str",
+    "int",
+    "float",
+    "bool",
+    "none",
+    "true",
+    "false",
+    "js",
+    "ts",
+    "py",
+    "html",
+    "css",
+    "sh",
+    "exe",
+    "dll",
+    "so",
+    "dylib",
+    "lock",
+    "log",
+    "tmp",
+    "temp",
+    "old",
+    "new",
+    "backup",
+    "min",
+    "prod",
+    "local",
+    "localhost",
+    "example",
+    "invalid",
+    "clientsconnect",
+    "tool",
+    "md",
+    "yml",
+    "yaml",
+    "toml",
+    "ini",
+    "cfg",
+    "conf",
+    "env",
+    "sql",
+    "tsx",
+    "jsx",
+    "vue",
+    "svelte",
+    "rb",
+    "php",
 }
 
 
@@ -332,7 +568,10 @@ def _rank_links(links: list[dict], query: str, base_url: str) -> list[str]:
             continue
         if any(part in href.lower() for part in ("/login", "/logout", "/signin", "/signup", "/cart", "/checkout")):
             continue
-        if any(host in parsed.hostname for host in ("google.com", "bing.com", "duckduckgo.com")) and "search" in parsed.path:
+        if (
+            any(host in parsed.hostname for host in ("google.com", "bing.com", "duckduckgo.com"))
+            and "search" in parsed.path
+        ):
             continue
         if any(part in href.lower() for part in ("/sharer", "/share?", "/intent/tweet", "/submit?url=")):
             continue
@@ -419,8 +658,25 @@ def _extract_entities(text: str) -> list[dict]:
         if tld in CODE_TLDS:
             continue
         if tld in {
-            "png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "css", "js", "json",
-            "xml", "pdf", "zip", "gz", "mp4", "mp3", "woff", "woff2", "ttf",
+            "png",
+            "jpg",
+            "jpeg",
+            "gif",
+            "webp",
+            "svg",
+            "ico",
+            "css",
+            "js",
+            "json",
+            "xml",
+            "pdf",
+            "zip",
+            "gz",
+            "mp4",
+            "mp3",
+            "woff",
+            "woff2",
+            "ttf",
         }:
             continue
         if len(tld) == 2:
@@ -542,7 +798,9 @@ async def _analyze_page(page, url: str, query: str, screenshot: bool = False) ->
     return result
 
 
-async def _crawl(context, start_urls: list[str], query: str, max_pages: int, max_depth: int, screenshots: bool) -> list[dict]:
+async def _crawl(
+    context, start_urls: list[str], query: str, max_pages: int, max_depth: int, screenshots: bool
+) -> list[dict]:
     queue: list[tuple[str, int]] = [(url, 0) for url in start_urls]
     visited: set[str] = set()
     pages: list[dict] = []
@@ -642,10 +900,17 @@ async def _fetch_text(url: str, query: str = "") -> dict:
         response = await request(url, timeout=30.0)
         content_type = (response.headers.get("content-type") or "").lower()
         if "html" not in content_type and "text" not in content_type:
-            return {"url": url, "ok": False, "error": f"non-text content: {content_type}", "status": response.status_code}
+            return {
+                "url": url,
+                "ok": False,
+                "error": f"non-text content: {content_type}",
+                "status": response.status_code,
+            }
         soup = BeautifulSoup(response.text, "html.parser")
         title = soup.title.get_text(" ", strip=True) if soup.title else None
-        description_tag = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
+        description_tag = soup.find("meta", attrs={"name": "description"}) or soup.find(
+            "meta", attrs={"property": "og:description"}
+        )
         description = description_tag.get("content") if description_tag else None
         for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "aside", "form"]):
             tag.decompose()
@@ -853,7 +1118,9 @@ async def _load_image(target: str) -> tuple[bytes, str, str]:
         if response.status_code != 200:
             raise ValueError(f"image HTTP {response.status_code}")
         content_type = (response.headers.get("content-type") or "").lower()
-        if "image" not in content_type and not value.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")):
+        if "image" not in content_type and not value.lower().endswith(
+            (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
+        ):
             raise ValueError(f"not an image content-type: {content_type}")
         return response.content, value, content_type
     path = os.path.expanduser(value)
@@ -999,7 +1266,7 @@ async def deep_osint(
             continue
         seen_src.add(src)
         unique_images.append(item)
-    image_candidates = unique_images[:4 if analyze_images else 0]
+    image_candidates = unique_images[: 4 if analyze_images else 0]
 
     analyzed_images = []
     if analyze_images and image_candidates:
@@ -1041,10 +1308,7 @@ async def deep_osint(
 
         analyzed_images = list(await asyncio.gather(*(run_image(item) for item in image_candidates)))
 
-    useful_pages = [
-        page for page in pages
-        if page.get("relevance", 0) >= 15 and not page.get("blocked")
-    ]
+    useful_pages = [page for page in pages if page.get("relevance", 0) >= 15 and not page.get("blocked")]
     return {
         "ok": True,
         "query": value,

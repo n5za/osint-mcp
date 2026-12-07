@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07090d">
+<title>SIGNAL — OSINT MCP Console</title>
+<meta name="description" content="Local web console for the OSINT MCP toolbox: 88 reconnaissance tools, private case graphs, and evidence workflows.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0 5.9 5.9l-8.2 8.2a2.8 2.8 0 0 1-4-4l8.2-8.2Z"/><path d="M14.7 6.3 17 4l3 3-2.3 2.3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M8 7.5h8M8 11h5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7.5Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9h6v6H9z"/><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9Zm0 6v2.5A2.5 2.5 0 1 1 6.5 15H9Zm6-6V6.5A2.5 2.5 0 1 1 17.5 9H15Zm0 6v2.5a2.5 2.5 0 1 0 2.5-2.5H15Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5"/><path d="M4 19.5h16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8L12 3.5Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 9.5v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.6"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.5 1.4-4.5-2.2-6-2.8m12 5.3v-3.7c0-1 .1-1.5-.5-2.1 2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.4 0C6.4 3 5.4 3.3 5.4 3.3a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.7c0 4.6 2.8 5.6 5.5 6-.6.6-.6 1.2-.5 2.1V21"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 7.8 7 10 4-2.2 7-5.5 7-10V6l-7-3Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5.5-5.5L14 17l3-3 3 3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.4 3.8 8.5S14.5 18.1 12 20.5c-2.5-2.4-3.8-5.4-3.8-8.5S9.5 5.9 12 3.5Z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.1M7 16.5h.1"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.5-5.2 7-5.2s6.2 1.8 7 5.2"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4 7.5 20M16.5 4 15 20M4.5 9h16M3.5 15h16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5M11 8.5v5"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true"></div>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/dashboard" aria-label="SIGNAL home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg></span>
+      <span class="brand-text"><strong>SIGNAL</strong><small>osint mcp console</small></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#/dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Command Center</span><kbd>1</kbd></a>
+      <a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24"><use href="#i-wrench"/></svg><span>Toolbox</span><kbd>2</kbd></a>
+      <a href="#/playbooks" data-nav="playbooks"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg><span>Playbooks</span><kbd>3</kbd></a>
+      <a href="#/cases" data-nav="cases"><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg><span>Cases</span><kbd>4</kbd></a>
+      <a href="#/runs" data-nav="runs"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg><span>Runs</span><kbd>5</kbd></a>
+      <a href="#/doctor" data-nav="doctor"><svg viewBox="0 0 24 24"><use href="#i-pulse"/></svg><span>Diagnostics</span><kbd>6</kbd></a>
+    </nav>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label"><span>Pinned tools</span><button class="mini-icon" id="clearPins" title="Clear pins" aria-label="Clear pinned tools"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg></button></div>
+      <div class="pinned-list" id="pinnedList"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="engine-chip" id="engineChip">
+        <span class="pulse-dot"></span>
+        <span class="engine-copy"><strong>Engine local</strong><small id="engineDetail">connecting…</small></span>
+        <svg class="engine-arrow" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      </button>
+      <p class="sidebar-note">Authorized targets only.<br>Evidence stays on this machine.</p>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
+      <div class="crumbs"><span class="crumbs-root">SIGNAL</span><span class="crumbs-sep">/</span><span id="crumbs">Command Center</span></div>
+      <button class="palette-trigger" id="paletteTrigger" aria-label="Open command palette">
+        <svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <span>Search tools, cases, actions</span>
+        <kbd><span class="kbd-sym">⌘</span>K</kbd>
+      </button>
+      <div class="topbar-right">
+        <a class="icon-btn" href="https://github.com/n5za/osint-mcp" target="_blank" rel="noreferrer" title="Repository"><svg viewBox="0 0 24 24"><use href="#i-github"/></svg></a>
+        <span class="status-pill" id="statusPill"><span class="pulse-dot"></span><span id="statusText">local</span></span>
+      </div>
+    </header>
+    <main class="view" id="view" tabindex="-1" aria-live="polite"></main>
+  </div>
+</div>
+
+<div class="scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <header class="drawer-head">
+    <div class="drawer-heading">
+      <span class="tool-mode" id="drawerMode">passive</span>
+      <h2 id="drawerTitle">Tool</h2>
+      <code id="drawerTool" class="mono">tool_name</code>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="Close runner"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="palette-scrim" id="paletteScrim" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-input">
+      <svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+      <input id="paletteInput" type="text" placeholder="Search 88 tools, jump to a case…" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="palette-results" id="paletteResults"></div>
+    <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span id="paletteCount"></span></div>
+  </div>
+</div>
+
+<div class="token-gate" id="tokenGate" hidden>
+  <form class="token-card" id="tokenForm">
+    <span class="brand-mark large"><svg viewBox="0 0 24 24"><use href="#i-eye"/></svg></span>
+    <h1>Token required</h1>
+    <p>This console was started with <code>OSINT_WEB_TOKEN</code>. Enter it to unlock the local API.</p>
+    <input class="input" id="tokenInput" type="password" placeholder="web token" autocomplete="off">
+    <button class="btn btn-primary" type="submit">Unlock console</button>
+    <small>Stored in this browser tab only.</small>
+  </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/assets/js/core.js" defer></script>
+<script src="/assets/js/runner.js" defer></script>
+<script src="/assets/js/dashboard.js" defer></script>
+<script src="/assets/js/tools.js" defer></script>
+<script src="/assets/js/playbooks.js" defer></script>
+<script src="/assets/js/cases.js" defer></script>
+<script src="/assets/js/misc.js" defer></script>
+<script src="/assets/js/palette.js" defer></script>
+<script src="/assets/js/boot.js" defer></script>
+</body>
+</html>

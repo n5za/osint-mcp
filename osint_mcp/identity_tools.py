@@ -126,18 +126,62 @@ async def username_search(username: str, sites: str = "", timeout: float = 12.0)
 
 
 DISPOSABLE_DOMAINS = {
-    "mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "temp-mail.org",
-    "yopmail.com", "sharklasers.com", "trashmail.com", "dispostable.com", "maildrop.cc",
-    "getnada.com", "mailnesia.com", "spamgourmet.com", "throwawaymail.com", "fakeinbox.com",
-    "mytemp.email", "burnermail.io", "mohmal.com", "emailondeck.com", "mailcatch.com",
-    "tempr.email", "discard.email", "spam4.me", "grr.la", "guerrillamailblock.com",
-    "guerrillamail.net", "guerrillamail.org", "pokemail.net", "spam.la", "tempail.com",
+    "mailinator.com",
+    "guerrillamail.com",
+    "10minutemail.com",
+    "tempmail.com",
+    "temp-mail.org",
+    "yopmail.com",
+    "sharklasers.com",
+    "trashmail.com",
+    "dispostable.com",
+    "maildrop.cc",
+    "getnada.com",
+    "mailnesia.com",
+    "spamgourmet.com",
+    "throwawaymail.com",
+    "fakeinbox.com",
+    "mytemp.email",
+    "burnermail.io",
+    "mohmal.com",
+    "emailondeck.com",
+    "mailcatch.com",
+    "tempr.email",
+    "discard.email",
+    "spam4.me",
+    "grr.la",
+    "guerrillamailblock.com",
+    "guerrillamail.net",
+    "guerrillamail.org",
+    "pokemail.net",
+    "spam.la",
+    "tempail.com",
 }
 
 ROLE_PREFIXES = {
-    "admin", "administrator", "info", "support", "sales", "contact", "hello", "team",
-    "billing", "security", "abuse", "postmaster", "webmaster", "noreply", "no-reply",
-    "hr", "jobs", "careers", "marketing", "press", "legal", "privacy", "help",
+    "admin",
+    "administrator",
+    "info",
+    "support",
+    "sales",
+    "contact",
+    "hello",
+    "team",
+    "billing",
+    "security",
+    "abuse",
+    "postmaster",
+    "webmaster",
+    "noreply",
+    "no-reply",
+    "hr",
+    "jobs",
+    "careers",
+    "marketing",
+    "press",
+    "legal",
+    "privacy",
+    "help",
 }
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
@@ -172,7 +216,7 @@ async def email_intel(email: str) -> dict:
     mx, spf_records, dmarc_records = await asyncio.gather(mx_task, spf_task, dmarc_task)
 
     mx_hosts = []
-    for item in (mx.get("records", {}).get("MX", []) if isinstance(mx, dict) else []):
+    for item in mx.get("records", {}).get("MX", []) if isinstance(mx, dict) else []:
         if isinstance(item, dict):
             mx_hosts.append(item.get("exchange"))
         elif isinstance(item, str):
@@ -183,9 +227,7 @@ async def email_intel(email: str) -> dict:
 
     gravatar = False
     try:
-        gravatar_response = await request(
-            f"https://www.gravatar.com/avatar/{gravatar_hash}?d=404&s=1", timeout=15.0
-        )
+        gravatar_response = await request(f"https://www.gravatar.com/avatar/{gravatar_hash}?d=404&s=1", timeout=15.0)
         gravatar = gravatar_response.status_code == 200
     except Exception:
         gravatar = False

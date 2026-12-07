@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osint-mcp"
-version = "2.0.0"
-description = "An 88-tool OSINT MCP server with a private evidence graph, image investigation, and person dossiers."
+version = "2.1.0"
+description = "An 88-tool OSINT MCP server with a local web console, private evidence graph, image investigation, and person dossiers."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -39,6 +39,10 @@ image = [
     "numpy>=1.26.0",
     "opencv-python>=4.9.0",
 ]
+web = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+]
 dev = [
     "pytest>=8.0.0",
     "respx>=0.21.0",
@@ -47,6 +51,8 @@ dev = [
     "types-beautifulsoup4",
     "numpy>=1.26.0",
     "opencv-python-headless>=4.9.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
 ]
 
 [project.urls]
@@ -57,12 +63,21 @@ Security = "https://github.com/n5za/osint-mcp/blob/main/SECURITY.md"
 
 [project.scripts]
 osint-mcp = "osint_mcp.__main__:main"
+osint-mcp-web = "osint_mcp.webui.server:main"
 
 [tool.setuptools.packages.find]
 include = ["osint_mcp*"]
 
 [tool.setuptools.package-data]
-osint_mcp = ["data/*.txt"]
+osint_mcp = [
+    "data/*.txt",
+    "webui/static/*.html",
+    "webui/static/*.svg",
+    "webui/static/css/*.css",
+    "webui/static/js/*.js",
+    "webui/static/fonts/*.woff2",
+    "webui/static/img/*",
+]
 
 [tool.ruff]
 line-length = 120

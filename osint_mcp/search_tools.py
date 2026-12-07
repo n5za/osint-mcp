@@ -11,15 +11,15 @@ from .common import clip, guarded, request
 
 DORK_CATEGORIES: dict[str, list[str]] = {
     "exposed_files": [
-        'site:{t} (ext:env OR ext:sql OR ext:log OR ext:bak OR ext:old OR ext:conf)',
+        "site:{t} (ext:env OR ext:sql OR ext:log OR ext:bak OR ext:old OR ext:conf)",
         'site:{t} intitle:"index of" (backup OR backup.zip OR db.sql)',
         'site:{t} ext:json ("api_key" OR "apikey" OR "access_token")',
         'site:{t} ext:yml OR ext:yaml ("password" OR "secret" OR "token")',
     ],
     "login_panels": [
-        'site:{t} inurl:(admin OR login OR signin OR dashboard)',
+        "site:{t} inurl:(admin OR login OR signin OR dashboard)",
         'site:{t} intitle:("admin panel" OR "login" OR "sign in")',
-        'site:{t} inurl:(wp-admin OR administrator OR phpmyadmin)',
+        "site:{t} inurl:(wp-admin OR administrator OR phpmyadmin)",
         'site:{t} ("staff login" OR "employee login" OR "partner portal")',
     ],
     "directory_listing": [
@@ -35,10 +35,10 @@ DORK_CATEGORIES: dict[str, list[str]] = {
         'site:{t} inurl:("docker-compose.yml" OR "Dockerfile")',
     ],
     "subdomains": [
-        'site:*.{t} -site:www.{t}',
-        'site:*.{t} inurl:(dev OR staging OR test OR beta)',
-        'site:*.{t} inurl:(api OR admin OR internal)',
-        'site:*.{t} ext:(env OR sql OR log)',
+        "site:*.{t} -site:www.{t}",
+        "site:*.{t} inurl:(dev OR staging OR test OR beta)",
+        "site:*.{t} inurl:(api OR admin OR internal)",
+        "site:*.{t} ext:(env OR sql OR log)",
     ],
     "api_keys": [
         'site:{t} ("AIza" OR "AKIA" OR "ghp_" OR "sk_live_")',
@@ -47,10 +47,10 @@ DORK_CATEGORIES: dict[str, list[str]] = {
         'site:{t} ext:js ("apiKey" OR "api_key" OR "token")',
     ],
     "documents": [
-        'site:{t} (ext:pdf OR ext:doc OR ext:docx OR ext:xls OR ext:xlsx)',
+        "site:{t} (ext:pdf OR ext:doc OR ext:docx OR ext:xls OR ext:xlsx)",
         'site:{t} ext:pdf ("confidential" OR "internal use only")',
         'site:{t} (ext:ppt OR ext:pptx) ("roadmap" OR "strategy")',
-        'site:{t} ext:csv',
+        "site:{t} ext:csv",
     ],
     "emails": [
         'site:{t} "@{t}"',
@@ -65,7 +65,7 @@ DORK_CATEGORIES: dict[str, list[str]] = {
         'site:{t} inurl:(".php?id=" OR ".asp?id=" OR ".jsp?id=")',
     ],
     "cloud_storage": [
-        'site:{t} (s3.amazonaws.com OR storage.googleapis.com OR blob.core.windows.net)',
+        "site:{t} (s3.amazonaws.com OR storage.googleapis.com OR blob.core.windows.net)",
         'site:{t} ("s3://" OR "gs://" OR "azureedge.net")',
         'site:{t} ("bucket" AND ("public" OR "list"))',
         '"{t}" (site:pastebin.com OR site:gist.github.com OR site:trello.com)',
@@ -177,6 +177,26 @@ async def web_search(query: str, max_results: int = 10) -> dict:
             }
         errors.append(f"{engine}: no results parsed")
 
+    # DuckDuckGo frequently answers automated HTTP clients with a 202 bot
+    # challenge. Chromium is already a dependency for the browser tools, so use
+    # it as a last resort instead of failing the whole search.
+    if os.environ.get("OSINT_SEARCH_BROWSER_FALLBACK", "1").strip().lower() not in ("0", "false", "no", "off"):
+        try:
+            from .deep_tools import browser_search
+
+            fallback = await browser_search(query, engine="auto", limit=limit)
+            if fallback.get("ok") and fallback.get("results"):
+                return {
+                    **fallback,
+                    "fallback": "browser",
+                    "engines_tried": [*engines_tried, f"browser:{fallback.get('engine', 'auto')}"],
+                    "details": errors,
+                    "note": "HTTP search engines were challenged; results came from a headless browser.",
+                }
+            errors.append(f"browser fallback: {fallback.get('error') or 'no results'}")
+        except Exception as exc:
+            errors.append(f"browser fallback: {type(exc).__name__}: {exc}")
+
     return {
         "ok": False,
         "query": query,
@@ -200,7 +220,7 @@ async def google_dorks(target: str, category: str = "all") -> dict:
     clean = (target or "").strip().rstrip("/")
     for prefix in ("https://", "http://"):
         if clean.lower().startswith(prefix):
-            clean = clean[len(prefix):]
+            clean = clean[len(prefix) :]
     clean = clean.split("/")[0]
     if not clean:
         return {"ok": False, "error": "empty target"}
@@ -275,7 +295,7 @@ async def github_search(query: str, kind: str = "repositories", max_results: int
 
     data = response.json()
     items = []
-    for item in data.get("items", [])[: max_results]:
+    for item in data.get("items", [])[:max_results]:
         if kind == "repositories":
             items.append(
                 {

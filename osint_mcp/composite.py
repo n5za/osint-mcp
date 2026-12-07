@@ -71,7 +71,9 @@ async def recon_domain(domain: str) -> dict:
         "ipv6": records.get("AAAA", []),
         "nameservers": records.get("NS", []),
         "mx": records.get("MX", []),
-        "spf": next((row for row in records.get("TXT", []) if isinstance(row, str) and row.lower().startswith("v=spf1")), None),
+        "spf": next(
+            (row for row in records.get("TXT", []) if isinstance(row, str) and row.lower().startswith("v=spf1")), None
+        ),
         "registrar": _registrar(whois) if whois.get("ok") else None,
         "created": whois.get("registered"),
         "expires": whois.get("expires"),

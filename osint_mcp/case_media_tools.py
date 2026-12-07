@@ -70,8 +70,7 @@ async def _image_bytes(source: str) -> tuple[bytes, str | None]:
 
 
 @guarded
-async def case_image_add(case: str, image: str, person: str = "",
-                         source_url: str = "", ocr: bool = True) -> dict:
+async def case_image_add(case: str, image: str, person: str = "", source_url: str = "", ocr: bool = True) -> dict:
     """Save a local/remote image in a case, analyze it, and optionally file it under a person.
 
     Assigning a person labels the file for organization; it does not identify the
@@ -82,8 +81,9 @@ async def case_image_add(case: str, image: str, person: str = "",
     data, original_url = await _image_bytes(image)
     digest = hashlib.sha256(data).hexdigest()
     with Image.open(io.BytesIO(data)) as loaded:
-        ext = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif",
-               "BMP": ".bmp", "TIFF": ".tif"}.get(loaded.format, ".img")
+        ext = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif", "BMP": ".bmp", "TIFF": ".tif"}.get(
+            loaded.format, ".img"
+        )
     images_dir = _private_dir(_case_dir(case_id) / "images")
     saved = images_dir / f"{digest}{ext}"
     if not saved.exists():
@@ -92,25 +92,41 @@ async def case_image_add(case: str, image: str, person: str = "",
     if not analysis.get("ok"):
         return analysis
     # Store bounded, useful analysis rather than the entire OCR stream or raw EXIF blob.
-    summary = {key: analysis.get(key) for key in
-               ("format", "width", "height", "sha256", "dhash", "ahash", "gps", "qr_codes")}
-    summary["exif"] = {key: value for key, value in (analysis.get("exif") or {}).items()
-                       if key in {"DateTime", "DateTimeOriginal", "Make", "Model", "Software", "Artist", "Copyright"}}
+    summary = {
+        key: analysis.get(key) for key in ("format", "width", "height", "sha256", "dhash", "ahash", "gps", "qr_codes")
+    }
+    summary["exif"] = {
+        key: value
+        for key, value in (analysis.get("exif") or {}).items()
+        if key in {"DateTime", "DateTimeOriginal", "Make", "Model", "Software", "Artist", "Copyright"}
+    }
     summary["ocr_text"] = (analysis.get("ocr_text") or "")[:1000]
     person_folder = None
     with _db() as db:
         source_id = _source(db, case_id, source_url or original_url) if (source_url or original_url) else None
-        db.execute("""INSERT OR IGNORE INTO images
+        db.execute(
+            """INSERT OR IGNORE INTO images
             (case_id,sha256,dhash,path,original_url,source_id,analysis_json,created_at)
             VALUES(?,?,?,?,?,?,?,?)""",
-            (case_id, digest, analysis["dhash"], str(saved), original_url,
-             source_id, json.dumps(summary, ensure_ascii=False), utcnow().isoformat(timespec="seconds")))
+            (
+                case_id,
+                digest,
+                analysis["dhash"],
+                str(saved),
+                original_url,
+                source_id,
+                json.dumps(summary, ensure_ascii=False),
+                utcnow().isoformat(timespec="seconds"),
+            ),
+        )
         row = db.execute("SELECT id FROM images WHERE case_id=? AND sha256=?", (case_id, digest)).fetchone()
         image_id = row["id"]
         if person.strip():
             person_id = _entity(db, case_id, person, "person")
-            db.execute("INSERT OR IGNORE INTO image_people(case_id,image_id,entity_id) VALUES(?,?,?)",
-                       (case_id, image_id, person_id))
+            db.execute(
+                "INSERT OR IGNORE INTO image_people(case_id,image_id,entity_id) VALUES(?,?,?)",
+                (case_id, image_id, person_id),
+            )
             person_folder = _private_dir(_person_dir(case_id, person_id, person) / "images")
             copy_path = person_folder / saved.name
             if not copy_path.exists():
@@ -119,9 +135,15 @@ async def case_image_add(case: str, image: str, person: str = "",
                     os.chmod(copy_path, 0o600)
     if person_folder:
         await person_dossier(case, person)
-    return {"ok": True, "case_id": case_id, "image_id": image_id,
-            "path": str(saved), "person_folder": str(person_folder.parent) if person_folder else None,
-            "analysis": summary, "note": "Person label is an association, not face identification."}
+    return {
+        "ok": True,
+        "case_id": case_id,
+        "image_id": image_id,
+        "path": str(saved),
+        "person_folder": str(person_folder.parent) if person_folder else None,
+        "analysis": summary,
+        "note": "Person label is an association, not face identification.",
+    }
 
 
 @guarded
@@ -137,8 +159,9 @@ async def case_image_similar(case: str, image_id: int, max_distance: int = 10) -
         target = db.execute("SELECT * FROM images WHERE case_id=? AND id=?", (case_id, image_id)).fetchone()
         if not target:
             return {"ok": False, "error": "image not found in case"}
-        rows = db.execute("SELECT id,path,sha256,dhash FROM images WHERE case_id=? AND id<>?",
-                          (case_id, image_id)).fetchall()
+        rows = db.execute(
+            "SELECT id,path,sha256,dhash FROM images WHERE case_id=? AND id<>?", (case_id, image_id)
+        ).fetchall()
     matches = []
     for row in rows:
         try:
@@ -146,11 +169,21 @@ async def case_image_similar(case: str, image_id: int, max_distance: int = 10) -
         except ValueError:
             continue
         if distance <= max_distance:
-            matches.append({"image_id": row["id"], "path": row["path"],
-                            "distance": distance, "same_file": row["sha256"] == target["sha256"]})
+            matches.append(
+                {
+                    "image_id": row["id"],
+                    "path": row["path"],
+                    "distance": distance,
+                    "same_file": row["sha256"] == target["sha256"],
+                }
+            )
     matches.sort(key=lambda item: item["distance"])
-    return {"ok": True, "image_id": image_id, "matches": matches[:100],
-            "note": "Visual similarity is not proof of shared identity or origin."}
+    return {
+        "ok": True,
+        "image_id": image_id,
+        "matches": matches[:100],
+        "note": "Visual similarity is not proof of shared identity or origin.",
+    }
 
 
 @guarded
@@ -162,16 +195,16 @@ async def case_image_view(case: str, image_id: int) -> MCPImage:
     """
     with _db() as db:
         case_id = _case_id(db, case)
-        row = db.execute("SELECT path FROM images WHERE case_id=? AND id=?",
-                         (case_id, image_id)).fetchone()
+        row = db.execute("SELECT path FROM images WHERE case_id=? AND id=?", (case_id, image_id)).fetchone()
         if not row:
             raise ValueError("image not found in case")
         return MCPImage(path=row["path"])
 
 
 @guarded
-async def case_image_crop(case: str, image_id: int, left: int, top: int,
-                          right: int, bottom: int, person: str = "") -> dict:
+async def case_image_crop(
+    case: str, image_id: int, left: int, top: int, right: int, bottom: int, person: str = ""
+) -> dict:
     """Crop a region for closer visual inspection and save it as a new case image.
 
     Coordinates are pixels from the top-left. An optional person label only files
@@ -179,15 +212,16 @@ async def case_image_crop(case: str, image_id: int, left: int, top: int,
     """
     with _db() as db:
         case_id = _case_id(db, case)
-        row = db.execute("""SELECT i.path, s.url AS source_url FROM images i
+        row = db.execute(
+            """SELECT i.path, s.url AS source_url FROM images i
             LEFT JOIN sources s ON s.id=i.source_id WHERE i.case_id=? AND i.id=?""",
-            (case_id, image_id)).fetchone()
+            (case_id, image_id),
+        ).fetchone()
         if not row:
             return {"ok": False, "error": "image not found in case"}
     with Image.open(row["path"]) as original:
         box = tuple(int(value) for value in (left, top, right, bottom))
-        if not (0 <= box[0] < box[2] <= original.width and
-                0 <= box[1] < box[3] <= original.height):
+        if not (0 <= box[0] < box[2] <= original.width and 0 <= box[1] < box[3] <= original.height):
             return {"ok": False, "error": "crop coordinates must lie inside the image"}
         crop = original.crop(box).convert("RGB")
         crop_dir = _private_dir(_case_dir(case_id) / "crops")
@@ -195,8 +229,7 @@ async def case_image_crop(case: str, image_id: int, left: int, top: int,
         crop.save(crop_path)
         if os.name == "posix":
             os.chmod(crop_path, 0o600)
-    added = await case_image_add(case, str(crop_path), person=person,
-                                 source_url=row["source_url"] or "", ocr=True)
+    added = await case_image_add(case, str(crop_path), person=person, source_url=row["source_url"] or "", ocr=True)
     if added.get("ok"):
         added["crop_of_image_id"] = image_id
         added["box"] = box
@@ -207,8 +240,10 @@ def _search_links(url: str | None) -> dict:
     if not url:
         return {"google_lens": "https://lens.google.com/", "tineye": "https://tineye.com/"}
     encoded = quote(url, safe="")
-    return {"google_lens": f"https://lens.google.com/uploadbyurl?url={encoded}",
-            "tineye": f"https://tineye.com/search?url={encoded}"}
+    return {
+        "google_lens": f"https://lens.google.com/uploadbyurl?url={encoded}",
+        "tineye": f"https://tineye.com/search?url={encoded}",
+    }
 
 
 def _account_candidate(url: str) -> dict | None:
@@ -221,7 +256,13 @@ def _account_candidate(url: str) -> dict | None:
     handle = None
     if host in {"x.com", "twitter.com", "flickr.com"}:
         platform = "x" if host in {"x.com", "twitter.com"} else "flickr"
-        handle = parts[1] if platform == "flickr" and len(parts) > 1 and parts[0] == "photos" else parts[0] if platform == "x" else None
+        handle = (
+            parts[1]
+            if platform == "flickr" and len(parts) > 1 and parts[0] == "photos"
+            else parts[0]
+            if platform == "x"
+            else None
+        )
     elif host == "tiktok.com" and parts[0].startswith("@"):
         platform, handle = "tiktok", parts[0]
     elif host == "bsky.app" and len(parts) > 1 and parts[0] == "profile":
@@ -236,26 +277,33 @@ def _account_candidate(url: str) -> dict | None:
         return None
     if handle.lower().lstrip("@") in {"home", "search", "explore", "images", "login", "signup"}:
         return None
-    return {"platform": platform, "handle": handle,
-            "status": "candidate_from_page_url_not_verified_owner"}
+    return {"platform": platform, "handle": handle, "status": "candidate_from_page_url_not_verified_owner"}
 
 
 async def _tineye_search(image_url: str | None, path: str, key: str, limit: int) -> dict:
     headers = {"x-api-key": key}
     async with httpx.AsyncClient(timeout=60) as client:
         if image_url:
-            response = await client.get("https://api.tineye.com/rest/search/", headers=headers,
-                                        params={"image_url": image_url, "limit": limit,
-                                                "backlink_limit": 20})
+            response = await client.get(
+                "https://api.tineye.com/rest/search/",
+                headers=headers,
+                params={"image_url": image_url, "limit": limit, "backlink_limit": 20},
+            )
         else:
             data = Path(path).read_bytes()
             mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
-            response = await client.post("https://api.tineye.com/rest/search/", headers=headers,
-                                         data={"limit": str(limit), "backlink_limit": "20"},
-                                         files={"image_upload": (Path(path).name, data, mime)})
+            response = await client.post(
+                "https://api.tineye.com/rest/search/",
+                headers=headers,
+                data={"limit": str(limit), "backlink_limit": "20"},
+                files={"image_upload": (Path(path).name, data, mime)},
+            )
     if response.status_code != 200:
-        return {"ok": False, "status": response.status_code,
-                "error": "TinEye request failed; check key, quota, or image support"}
+        return {
+            "ok": False,
+            "status": response.status_code,
+            "error": "TinEye request failed; check key, quota, or image support",
+        }
     payload = response.json()
     if payload.get("code") != 200:
         return {"ok": False, "error": "TinEye returned an API error", "messages": payload.get("messages")}
@@ -264,18 +312,27 @@ async def _tineye_search(image_url: str | None, path: str, key: str, limit: int)
         backlinks = []
         for item in match.get("backlinks", [])[:20]:
             if item.get("backlink"):
-                backlinks.append({"page_url": item["backlink"],
-                                  "image_url": item.get("url"), "crawl_date": item.get("crawl_date"),
-                                  "account_candidate": _account_candidate(item["backlink"])})
-        matches.append({"domain": match.get("domain"), "score": match.get("score"),
-                        "tags": match.get("tags") or [], "backlinks": backlinks})
-    return {"ok": True, "stats": payload.get("stats") or payload.get("results", {}).get("stats"),
-            "matches": matches}
+                backlinks.append(
+                    {
+                        "page_url": item["backlink"],
+                        "image_url": item.get("url"),
+                        "crawl_date": item.get("crawl_date"),
+                        "account_candidate": _account_candidate(item["backlink"]),
+                    }
+                )
+        matches.append(
+            {
+                "domain": match.get("domain"),
+                "score": match.get("score"),
+                "tags": match.get("tags") or [],
+                "backlinks": backlinks,
+            }
+        )
+    return {"ok": True, "stats": payload.get("stats") or payload.get("results", {}).get("stats"), "matches": matches}
 
 
 @guarded
-async def case_image_reverse(case: str, image_id: int, use_tineye: bool = True,
-                             limit: int = 20) -> dict:
+async def case_image_reverse(case: str, image_id: int, use_tineye: bool = True, limit: int = 20) -> dict:
     """Find pages using an image through TinEye API, plus manual search links.
 
     TinEye needs a paid TINEYE_API_KEY. If the image is local, invoking this tool
@@ -294,9 +351,14 @@ async def case_image_reverse(case: str, image_id: int, use_tineye: bool = True,
     links = _search_links(image_url)
     key = api_key("tineye")
     if not use_tineye or not key:
-        return {"ok": True, "image_id": image_id, "search_links": links,
-                "needs_key": bool(use_tineye and not key), "matches": [],
-                "note": "Open search links manually; no search results were retrieved."}
+        return {
+            "ok": True,
+            "image_id": image_id,
+            "search_links": links,
+            "needs_key": bool(use_tineye and not key),
+            "matches": [],
+            "note": "Open search links manually; no search results were retrieved.",
+        }
     result = await _tineye_search(image_url, path, key, limit)
     if not result.get("ok"):
         return {"ok": False, "image_id": image_id, "search_links": links, **result}
@@ -308,21 +370,30 @@ async def case_image_reverse(case: str, image_id: int, use_tineye: bool = True,
                 if urlsplit(page_url).scheme not in {"http", "https"}:
                     continue
                 source_id = _source(db, case_id, page_url)
-                cursor = db.execute("""INSERT OR IGNORE INTO image_hits
+                cursor = db.execute(
+                    """INSERT OR IGNORE INTO image_hits
                     (case_id,image_id,source_id,provider,score,match_image_url)
                     VALUES(?,?,?,?,?,?)""",
-                    (case_id, image_id, source_id, "tineye", match.get("score"), backlink.get("image_url")))
+                    (case_id, image_id, source_id, "tineye", match.get("score"), backlink.get("image_url")),
+                )
                 saved += cursor.rowcount
                 candidate = backlink.get("account_candidate")
                 if candidate:
-                    account_id = _entity(db, case_id,
-                                         f"{candidate['platform']}:{candidate['handle']}", "account")
-                    db.execute("INSERT OR IGNORE INTO mentions(case_id,entity_id,source_id) VALUES(?,?,?)",
-                               (case_id, account_id, source_id))
-    return {"ok": True, "image_id": image_id, "search_links": links,
-            "provider": "tineye", "matches": result["matches"], "stats": result["stats"],
-            "new_source_links": saved,
-            "note": "Backlinks identify pages where matching images appeared, not account ownership."}
+                    account_id = _entity(db, case_id, f"{candidate['platform']}:{candidate['handle']}", "account")
+                    db.execute(
+                        "INSERT OR IGNORE INTO mentions(case_id,entity_id,source_id) VALUES(?,?,?)",
+                        (case_id, account_id, source_id),
+                    )
+    return {
+        "ok": True,
+        "image_id": image_id,
+        "search_links": links,
+        "provider": "tineye",
+        "matches": result["matches"],
+        "stats": result["stats"],
+        "new_source_links": saved,
+        "note": "Backlinks identify pages where matching images appeared, not account ownership.",
+    }
 
 
 @guarded
@@ -334,37 +405,65 @@ async def person_dossier(case: str, person: str) -> dict:
     """
     with _db() as db:
         case_id = _case_id(db, case)
-        row = db.execute("SELECT id,name FROM entities WHERE case_id=? AND kind='person' AND name=?",
-                         (case_id, person.strip())).fetchone()
+        row = db.execute(
+            "SELECT id,name FROM entities WHERE case_id=? AND kind='person' AND name=?", (case_id, person.strip())
+        ).fetchone()
         if not row:
             return {"ok": False, "error": "person not found in case"}
         person_id = row["id"]
-        notes = [dict(item) for item in db.execute("""SELECT o.text, s.url AS source_url
+        notes = [
+            dict(item)
+            for item in db.execute(
+                """SELECT o.text, s.url AS source_url
             FROM observations o LEFT JOIN sources s ON s.id=o.source_id
-            WHERE o.case_id=? AND o.entity_id=? ORDER BY o.id DESC""", (case_id, person_id))]
-        facts = [dict(item) for item in db.execute("""SELECT a.name AS subject, f.predicate,
+            WHERE o.case_id=? AND o.entity_id=? ORDER BY o.id DESC""",
+                (case_id, person_id),
+            )
+        ]
+        facts = [
+            dict(item)
+            for item in db.execute(
+                """SELECT a.name AS subject, f.predicate,
             b.name AS object, f.status, f.evidence, s.url AS source_url FROM facts f
             JOIN entities a ON a.id=f.subject_id JOIN entities b ON b.id=f.object_id
             LEFT JOIN sources s ON s.id=f.source_id
             WHERE f.case_id=? AND (f.subject_id=? OR f.object_id=?) ORDER BY f.id DESC""",
-            (case_id, person_id, person_id))]
-        images = [dict(item) for item in db.execute("""SELECT i.id, i.path, i.sha256,
+                (case_id, person_id, person_id),
+            )
+        ]
+        images = [
+            dict(item)
+            for item in db.execute(
+                """SELECT i.id, i.path, i.sha256,
             i.analysis_json, s.url AS source_url FROM images i
             JOIN image_people p ON p.image_id=i.id AND p.case_id=i.case_id
             LEFT JOIN sources s ON s.id=i.source_id
             WHERE i.case_id=? AND p.entity_id=? ORDER BY i.id DESC""",
-            (case_id, person_id))]
+                (case_id, person_id),
+            )
+        ]
         for image in images:
             image["analysis"] = json.loads(image.pop("analysis_json"))
-            image["web_matches"] = [dict(hit) for hit in db.execute("""SELECT s.url AS page_url,
+            image["web_matches"] = [
+                dict(hit)
+                for hit in db.execute(
+                    """SELECT s.url AS page_url,
                 h.provider, h.score FROM image_hits h JOIN sources s ON s.id=h.source_id
                 WHERE h.case_id=? AND h.image_id=? ORDER BY h.score DESC LIMIT 50""",
-                (case_id, image["id"]))]
+                    (case_id, image["id"]),
+                )
+            ]
     folder = _person_dir(case_id, person_id, row["name"])
-    dossier = {"case_id": case_id, "person": row["name"], "entity_id": person_id,
-               "notes": notes, "facts": facts, "images": images,
-               "updated_at": utcnow().isoformat(timespec="seconds"),
-               "caution": "Image association and web appearance do not verify identity or account ownership."}
+    dossier = {
+        "case_id": case_id,
+        "person": row["name"],
+        "entity_id": person_id,
+        "notes": notes,
+        "facts": facts,
+        "images": images,
+        "updated_at": utcnow().isoformat(timespec="seconds"),
+        "caution": "Image association and web appearance do not verify identity or account ownership.",
+    }
     profile = folder / "profile.json"
     _write_private(profile, json.dumps(dossier, ensure_ascii=False, indent=2).encode("utf-8"))
     return {"ok": True, "folder": str(folder), "profile": str(profile), **dossier}

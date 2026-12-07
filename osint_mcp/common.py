@@ -29,10 +29,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
-)
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 DEFAULT_TIMEOUT = 20.0
 MAX_TEXT = 20000
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -577,16 +574,54 @@ async def get_json(url: str, *, timeout: float | None = None, headers: dict[str,
 
 def port_service(port: int) -> str:
     services = {
-        21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "dns",
-        80: "http", 110: "pop3", 111: "rpcbind", 135: "msrpc", 139: "netbios-ssn",
-        143: "imap", 161: "snmp", 389: "ldap", 443: "https", 445: "microsoft-ds",
-        465: "smtps", 587: "submission", 636: "ldaps", 873: "rsync", 993: "imaps",
-        995: "pop3s", 1080: "socks", 1433: "mssql", 1521: "oracle", 2049: "nfs",
-        2375: "docker", 2376: "docker-tls", 3000: "http-alt", 3306: "mysql",
-        3389: "rdp", 4443: "https-alt", 5000: "http-alt", 5432: "postgresql",
-        5601: "kibana", 5672: "amqp", 5900: "vnc", 6379: "redis", 6443: "k8s-api",
-        8000: "http-alt", 8080: "http-proxy", 8443: "https-alt", 8888: "http-alt",
-        9000: "http-alt", 9090: "http-alt", 9200: "elasticsearch", 9300: "elasticsearch",
-        11211: "memcached", 27017: "mongodb", 27018: "mongodb",
+        21: "ftp",
+        22: "ssh",
+        23: "telnet",
+        25: "smtp",
+        53: "dns",
+        80: "http",
+        110: "pop3",
+        111: "rpcbind",
+        135: "msrpc",
+        139: "netbios-ssn",
+        143: "imap",
+        161: "snmp",
+        389: "ldap",
+        443: "https",
+        445: "microsoft-ds",
+        465: "smtps",
+        587: "submission",
+        636: "ldaps",
+        873: "rsync",
+        993: "imaps",
+        995: "pop3s",
+        1080: "socks",
+        1433: "mssql",
+        1521: "oracle",
+        2049: "nfs",
+        2375: "docker",
+        2376: "docker-tls",
+        3000: "http-alt",
+        3306: "mysql",
+        3389: "rdp",
+        4443: "https-alt",
+        5000: "http-alt",
+        5432: "postgresql",
+        5601: "kibana",
+        5672: "amqp",
+        5900: "vnc",
+        6379: "redis",
+        6443: "k8s-api",
+        8000: "http-alt",
+        8080: "http-proxy",
+        8443: "https-alt",
+        8888: "http-alt",
+        9000: "http-alt",
+        9090: "http-alt",
+        9200: "elasticsearch",
+        9300: "elasticsearch",
+        11211: "memcached",
+        27017: "mongodb",
+        27018: "mongodb",
     }
     return services.get(port, "unknown")

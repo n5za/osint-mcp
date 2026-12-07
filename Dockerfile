@@ -12,7 +12,7 @@ COPY pyproject.toml README.md LICENSE ./
 COPY osint_mcp ./osint_mcp
 COPY server.py run.sh keys.example.json ./
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[web]"
 
 # Runtime defaults; mount or pass your own values
 ENV OSINT_HEADLESS=1 \
@@ -31,5 +31,12 @@ USER osint
 #   -v osint-cases:/home/osint/.local/share/osint-mcp
 VOLUME ["/home/osint/.local/share/osint-mcp"]
 
-# MCP over stdio
+# MCP over stdio (default)
 ENTRYPOINT ["python", "server.py"]
+
+# Optional local web console:
+#   docker run --rm -p 127.0.0.1:8787:8787 --entrypoint osint-mcp \
+#     -v osint-cases:/home/osint/.local/share/osint-mcp osint-mcp \
+#     web --host 0.0.0.0 --no-open
+# Set OSINT_WEB_TOKEN before exposing the port beyond loopback.
+EXPOSE 8787

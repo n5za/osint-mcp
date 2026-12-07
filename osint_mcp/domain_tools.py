@@ -295,7 +295,10 @@ async def robots_txt(domain: str) -> dict:
         elif key in ("allow", "disallow") and current is not None:
             current[key].append(value)
             low = value.lower()
-            if any(word in low for word in ("admin", "api", "backup", "private", "secret", ".git", "config", "db", "internal")):
+            if any(
+                word in low
+                for word in ("admin", "api", "backup", "private", "secret", ".git", "config", "db", "internal")
+            ):
                 sensitive_hits.append(value)
 
     return {
@@ -445,9 +448,7 @@ async def wayback_urls(
     response = None
     for _attempt in range(2):
         try:
-            response = await request(
-                "https://web.archive.org/cdx/search/cdx", params=params, timeout=90.0
-            )
+            response = await request("https://web.archive.org/cdx/search/cdx", params=params, timeout=90.0)
             if response.status_code == 200:
                 break
             last_error = f"CDX HTTP {response.status_code}: {clip(response.text, 200)}"

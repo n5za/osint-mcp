@@ -21,9 +21,7 @@ LEAKCHECK_PUBLIC = "https://leakcheck.io/api/public"
 HUDSON_ROCK = "https://cavalier.hudsonrock.com/api/json/v2/osint-tools"
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
-DOMAIN_RE = re.compile(
-    r"^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$"
-)
+DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$")
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 BREACH_TTL = 21_600  # 6 hours
@@ -349,8 +347,7 @@ async def _leakcheck_public(identifier: str, refresh: bool = False) -> dict:
     has_password = any(field in {"password", "passwords", "passhash", "hash"} for field in fields)
     has_ssn = "ssn" in fields
     has_financial = any(
-        field in {"bank", "bank_account", "credit_card", "cc", "iban", "account", "balance"}
-        or "card" in field
+        field in {"bank", "bank_account", "credit_card", "cc", "iban", "account", "balance"} or "card" in field
         for field in fields
     )
 
@@ -574,11 +571,7 @@ async def _hibp_account(email: str) -> dict:
         )
 
     breaches.sort(key=lambda item: (item.get("breach_date") or "", item.get("pwn_count") or 0), reverse=True)
-    has_password = any(
-        "password" in value.lower()
-        for breach in breaches
-        for value in breach.get("data_classes", [])
-    )
+    has_password = any("password" in value.lower() for breach in breaches for value in breach.get("data_classes", []))
     result = {
         "provider": "hibp",
         "status": "found" if breaches else "not_found",
@@ -801,8 +794,7 @@ async def breach_check(
                 matches = [
                     _catalog_item(breach)
                     for breach in (catalog or [])
-                    if isinstance(breach, dict)
-                    and _domain_matches(str(breach.get("Domain") or ""), parsed)
+                    if isinstance(breach, dict) and _domain_matches(str(breach.get("Domain") or ""), parsed)
                 ]
                 providers.append(
                     {
@@ -915,9 +907,7 @@ async def breach_check(
             "verified-domain coverage; LeakCheck and Hudson Rock are keyless."
         )
     if unverified:
-        coverage_note = (
-            (coverage_note + " ") if coverage_note else ""
-        ) + (
+        coverage_note = ((coverage_note + " ") if coverage_note else "") + (
             f"{unverified} HIBP domain provider(s) need the domain verified in the HIBP "
             "dashboard before they can return alias-level data."
         )
@@ -941,8 +931,7 @@ async def breach_check(
     if parsed_kind == "domain":
         recommendations.insert(
             0,
-            "Prioritize accounts with password/stealer exposure, force resets, and "
-            "review MFA coverage for the domain.",
+            "Prioritize accounts with password/stealer exposure, force resets, and review MFA coverage for the domain.",
         )
 
     result = {
@@ -1183,9 +1172,7 @@ async def _hibp_stealer_domain_aggregate(domain: str) -> dict:
         "status": "found" if data else "not_found",
         "exposed_aliases": len(data),
         "website_domain_count": len(website_counts),
-        "website_domains": [
-            {"domain": clip(name, 200), "aliases": count} for name, count in ordered[:100]
-        ],
+        "website_domains": [{"domain": clip(name, 200), "aliases": count} for name, count in ordered[:100]],
         "configured": True,
         "note": "Aliases are counted but not returned; HIBP requires a verified domain.",
     }
@@ -1371,8 +1358,7 @@ async def domain_breach_exposure(
         matches = [
             _catalog_item(breach)
             for breach in (catalog or [])
-            if isinstance(breach, dict)
-            and _domain_matches(str(breach.get("Domain") or ""), parsed)
+            if isinstance(breach, dict) and _domain_matches(str(breach.get("Domain") or ""), parsed)
         ]
         providers.append(
             {

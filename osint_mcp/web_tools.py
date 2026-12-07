@@ -271,7 +271,9 @@ async def tech_fingerprint(url: str) -> dict:
 
     for name, signals in TECH_HEADERS.items():
         for signal in signals:
-            if (signal[0] == "header" and len(signal) == 2 and signal[1] in headers) or (signal[0] == "header" and len(signal) == 3 and signal[2] in headers.get(signal[1], "")):
+            if (signal[0] == "header" and len(signal) == 2 and signal[1] in headers) or (
+                signal[0] == "header" and len(signal) == 3 and signal[2] in headers.get(signal[1], "")
+            ):
                 add(name, f"header: {signal[1]}")
             elif signal[0] == "html" and signal[1] in lowered_body:
                 add(name, f"html: {signal[1]}")
@@ -294,9 +296,7 @@ async def tech_fingerprint(url: str) -> dict:
         "ok": True,
         "url": str(response.url),
         "status": response.status_code,
-        "technologies": [
-            {"name": name, "evidence": evidence} for name, evidence in sorted(hits.items())
-        ],
+        "technologies": [{"name": name, "evidence": evidence} for name, evidence in sorted(hits.items())],
         "meta": meta,
         "server": response.headers.get("server"),
         "powered_by": response.headers.get("x-powered-by"),
@@ -408,7 +408,11 @@ async def page_metadata(url: str) -> dict:
     canonical = soup.find("link", rel="canonical")
     favicon = soup.find("link", rel=lambda value: value and "icon" in value.lower())
     analytics_ids = sorted(
-        set(re.findall(r"\b(?:UA-\d{4,10}-\d{1,4}|G-[A-Z0-9]{6,12}|GTM-[A-Z0-9]{4,10}|GT-[A-Z0-9]{4,10})\b", response.text))
+        set(
+            re.findall(
+                r"\b(?:UA-\d{4,10}-\d{1,4}|G-[A-Z0-9]{6,12}|GTM-[A-Z0-9]{4,10}|GT-[A-Z0-9]{4,10})\b", response.text
+            )
+        )
     )
 
     return {

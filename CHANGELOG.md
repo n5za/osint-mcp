@@ -3,6 +3,32 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-07
+
+### Added
+
+- **Local web console (SIGNAL)** — an optional FastAPI + vanilla-JS interface over the same 88 MCP tools.
+  - `osint-mcp web` and `osint-mcp-web` entry points, served on `127.0.0.1:8787` by default.
+  - Schema-driven runner with per-tool timeouts, cancellation, live job polling, Smart/JSON/Raw views, and inline image results, including headless-browser screenshots.
+  - Command Center with target auto-detection, including Instagram/X/GitHub/TikTok/Threads/Facebook/Reddit profile URLs opened in `browser_open`, plus a clickable tool-coverage index.
+  - Playbooks, pinned tools, `⌘K` command palette, run history, diagnostics, and a force-directed case-graph canvas with facts, sources, observations, and search.
+  - Uploads for image tools, stored beside the case database with restrictive permissions.
+  - Optional `[web]` extra (`fastapi`, `uvicorn[standard]`) and `webui/` package data.
+- Token gate (`OSINT_WEB_TOKEN`) for non-loopback binds, strict CSP, no CORS, and security headers on every response.
+- `tests/test_webui.py` covering the catalogue, job lifecycle, validation, static assets, uploads, token gate, and case DB isolation.
+
+### Changed
+
+- Version bumped to `2.1.0`.
+- Docker image installs the web extra and exposes port 8787; stdio remains the default entrypoint.
+- Tool cards now mark key-gated tools, and the runner explains which provider key is missing before a run.
+- `doctor` reports providers that are mandatory for a tool as `needs-key` instead of `keyless`.
+
+### Fixed
+
+- `web_search` now falls back to the headless browser when DuckDuckGo serves an HTTP 202 bot challenge, so search keeps working instead of returning `search_unavailable`.
+- `urlhaus_lookup` reports a clear missing-key error instead of a generic accelerator failure.
+
 ## [2.0.0] - 2026-11-16
 
 ### Added
