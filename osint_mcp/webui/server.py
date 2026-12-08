@@ -41,6 +41,12 @@ from ..app import TOOLS as REGISTERED_TOOLS
 from ..app import mcp as MCP
 from ..common import allow_private, api_key
 
+# uvloop (uvicorn's default loop) runs getaddrinfo on libuv's thread pool,
+# which defaults to 4 threads. A 39-source identity sweep then serializes DNS
+# lookups and turns fast probes into connect timeouts. Raise the pool before
+# uvicorn imports uvloop.
+os.environ.setdefault("UV_THREADPOOL_SIZE", "32")
+
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_HOST = os.environ.get("OSINT_WEB_HOST", "127.0.0.1")
 DEFAULT_PORT = int(os.environ.get("OSINT_WEB_PORT", "8787"))
@@ -73,7 +79,7 @@ for _category, _tools in {
     "ip": "ip_intel asn_lookup reverse_ip port_scan ip_whois peeringdb_network",
     "surface": "http_fetch http_headers_audit tech_fingerprint extract_links page_metadata js_recon api_discovery well_known commoncrawl_urls urlscan_search subdomain_takeover_check favicon_hash cloud_bucket_check",
     "intel": "otx_domain virustotal_report cve_intel threat_reputation dnsbl_check tor_exit_check greynoise_ip urlhaus_lookup openphish_check",
-    "identity": "username_profile email_profile identity_lookup username_search email_intel breach_check breach_catalog stealer_log_check domain_breach_exposure breach_providers",
+    "identity": "email_accounts username_profile email_profile identity_lookup username_search email_intel breach_check breach_catalog stealer_log_check domain_breach_exposure breach_providers",
     "email": "email_security",
     "search": "web_search google_dorks github_search hackernews_search grep_app_search bluesky_profile npm_search",
     "browser": "browser_open browser_extract browser_screenshot browser_eval deep_osint browser_search browser_crawl source_crosscheck image_analyze image_exif",
@@ -133,6 +139,7 @@ SLOW_TOOLS = {
     "username_search",
     "username_profile",
     "email_profile",
+    "email_accounts",
     "identity_lookup",
     "wayback_urls",
     "commoncrawl_urls",
@@ -653,6 +660,80 @@ def create_app() -> FastAPI:
         timeout = max(5, min(timeout, 900))
         job = await request.app.state.jobs.submit(tool, arguments, timeout)
         return {"job": job, "tool": tool["name"]}
+
+    # -- identity API (v1) -----------------------------------------------
+    @app.get("/api/v1/identity/email", tags=["identity"])
+    async def identity_email(email: str, authorized: bool = False, timeout: float = 20.0) -> dict:
+        """Full email identity profile: accounts, Gravatar, GitHub, domain, exposure."""
+        from ..identity_tools import email_profile
+
+        result = await email_profile(email, authorized=authorized, timeout=timeout)
+        if isinstance(result, dict) and result.get("ok") is False:
+            raise HTTPException(400, result.get("error", "lookup failed"))
+        return result
+
+    @app.get("/api/v1/identity/accounts", tags=["identity"])
+    async def identity_accounts(
+        email: str,
+        sources: str = "",
+        include_not_found: bool = True,
+        timeout: float = 15.0,
+    ) -> dict:
+        """Account-registration checks across 39 consumer services."""
+        from ..email_accounts import email_accounts
+
+        result = await email_accounts(
+            email,
+            sources=sources,
+            include_not_found=include_not_found,
+            timeout=timeout,
+        )
+        if isinstance(result, dict) and result.get("ok") is False:
+            raise HTTPException(400, result.get("error", "lookup failed"))
+        return result
+
+    @app.get("/api/v1/identity/username", tags=["identity"])
+    async def identity_username(username: str, timeout: float = 20.0) -> dict:
+        """Rich public profiles for a handle (GitHub, GitLab, Telegram, ...)."""
+        from ..identity_tools import username_profile
+
+        result = await username_profile(username, timeout=timeout)
+        if isinstance(result, dict) and result.get("ok") is False:
+            raise HTTPException(400, result.get("error", "lookup failed"))
+        return result
+
+    @app.post("/api/v1/identity/batch", tags=["identity"])
+    async def identity_batch(request: Request) -> dict:
+        """Run identity_lookup for up to 10 emails or handles in one request."""
+        from ..identity_tools import identity_lookup
+
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(422, "body must be JSON") from exc
+        identifiers = body.get("identifiers") or []
+        if not isinstance(identifiers, list) or not identifiers:
+            raise HTTPException(422, "identifiers must be a non-empty list")
+        if len(identifiers) > 10:
+            raise HTTPException(422, "at most 10 identifiers per batch")
+        authorized = bool(body.get("authorized", False))
+        try:
+            timeout = float(body.get("timeout", 20.0))
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(422, "timeout must be a number of seconds") from exc
+        timeout = max(5.0, min(timeout, 60.0))
+
+        sem = asyncio.Semaphore(3)
+
+        async def lookup(identifier: Any) -> dict:
+            raw = str(identifier or "").strip()
+            if not raw:
+                return {"identifier": raw, "ok": False, "error": "empty identifier"}
+            async with sem:
+                return {"identifier": raw, "result": await identity_lookup(raw, authorized=authorized, timeout=timeout)}
+
+        results = await asyncio.gather(*(lookup(item) for item in identifiers))
+        return {"ok": True, "count": len(results), "results": results}
 
     # -- jobs ------------------------------------------------------------
     @app.get("/api/jobs")

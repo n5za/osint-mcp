@@ -33,18 +33,18 @@ def _wait_for_job(client: TestClient, job_id: str, timeout: float = 10.0) -> dic
 
 def test_meta_catalog_is_complete(client):
     meta = client.get("/api/meta").json()
-    assert meta["toolCount"] == 91
+    assert meta["toolCount"] == 92
     assert meta["version"] == osint_mcp.__version__
     counts = {category["id"]: category["count"] for category in meta["categories"]}
-    assert sum(counts.values()) == 91
+    assert sum(counts.values()) == 92
     assert counts["browser"] == 10
-    assert counts["identity"] == 10
+    assert counts["identity"] == 11
     assert set(counts) == {category["id"] for category in server.CATEGORIES}
 
 
 def test_tool_list_matches_catalog(client):
     tools = client.get("/api/tools").json()
-    assert tools["count"] == 91
+    assert tools["count"] == 92
     by_name = {tool["name"]: tool for tool in tools["tools"]}
     assert "hash_text" in by_name
     assert by_name["hash_text"]["category"] == "utility"
@@ -53,6 +53,8 @@ def test_tool_list_matches_catalog(client):
     assert by_name["identity_lookup"]["category"] == "identity"
     assert by_name["email_profile"]["category"] == "identity"
     assert by_name["identity_lookup"]["defaultTimeout"] == 300
+    assert by_name["email_accounts"]["category"] == "identity"
+    assert by_name["email_accounts"]["defaultTimeout"] == 300
     assert by_name["browser_screenshot"]["returnsImage"] is True
     assert by_name["breach_check"]["requiresAuthorization"] is True
     assert by_name["port_scan"]["mode"] == "active"
@@ -69,7 +71,7 @@ def test_index_and_static_assets(client):
     for name in ("core.js", "runner.js", "cases.js", "palette.js", "boot.js"):
         assert client.get(f"/assets/js/{name}").status_code == 200
     assert client.get("/favicon.svg").status_code == 200
-    assert client.get("/healthz").json() == {"ok": True, "tools": 91}
+    assert client.get("/healthz").json() == {"ok": True, "tools": 92}
 
 
 def test_security_headers(client):
@@ -147,7 +149,7 @@ def test_token_gate(monkeypatch, tmp_path):
         assert guarded.get("/api/meta", headers={"x-osint-token": "wrong"}).status_code == 401
         ok = guarded.get("/api/meta", headers={"x-osint-token": "s3cret"})
         assert ok.status_code == 200
-        assert ok.json()["toolCount"] == 91
+        assert ok.json()["toolCount"] == 92
         # Static shell stays public so the gate can be rendered.
         assert guarded.get("/").status_code == 200
 
@@ -169,3 +171,45 @@ def test_screenshot_blocks_are_limited_to_the_shots_directory(monkeypatch, tmp_p
     assert server._screenshot_block(str(outside)) is None
     assert server._screenshot_block(str(shots / "notes.txt")) is None
     assert server._screenshot_block("") is None
+
+
+def test_identity_v1_api(client):
+    from unittest.mock import AsyncMock, patch
+
+    accounts = {
+        "ok": True,
+        "email": "person@example.com",
+        "checked": 39,
+        "found_count": 1,
+        "accounts": [{"source": "spotify", "status": "found"}],
+        "blocked": [],
+        "errors": [],
+    }
+    with patch("osint_mcp.email_accounts.email_accounts", AsyncMock(return_value=accounts)):
+        response = client.get("/api/v1/identity/accounts", params={"email": "person@example.com"})
+    assert response.status_code == 200
+    assert response.json()["found_count"] == 1
+
+    profile = {"ok": True, "email": "person@example.com", "accounts": accounts}
+    with patch("osint_mcp.identity_tools.email_profile", AsyncMock(return_value=profile)):
+        response = client.get("/api/v1/identity/email", params={"email": "person@example.com"})
+    assert response.status_code == 200
+    assert response.json()["email"] == "person@example.com"
+
+    with patch(
+        "osint_mcp.identity_tools.identity_lookup",
+        AsyncMock(return_value={"ok": True, "kind": "email"}),
+    ):
+        response = client.post(
+            "/api/v1/identity/batch",
+            json={"identifiers": ["a@example.com", "b@example.com"]},
+        )
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+
+
+def test_identity_v1_api_validates_input(client):
+    response = client.get("/api/v1/identity/accounts", params={"email": "not-an-email"})
+    assert response.status_code == 400
+    response = client.post("/api/v1/identity/batch", json={"identifiers": ["x"] * 11})
+    assert response.status_code == 422
