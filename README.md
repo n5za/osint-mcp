@@ -2,9 +2,9 @@
 
 ![A large black and white eye, the OSINT MCP project banner](docs/eye-banner.png)
 
-**91 tools for open-source intelligence and authorized reconnaissance, exposed through the Model Context Protocol (MCP).** Investigate domains, IPs, websites, public accounts, breach metadata, threat feeds, and images from one stdio server. Keep a private evidence graph for investigations you revisit.
+**92 tools for open-source intelligence and authorized reconnaissance, exposed through the Model Context Protocol (MCP).** Investigate domains, IPs, websites, public accounts, breach metadata, threat feeds, and images from one stdio server. Keep a private evidence graph for investigations you revisit.
 
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-111111?logo=python&logoColor=white) ![91 tools](https://img.shields.io/badge/Tools-91-111111) ![License MIT](https://img.shields.io/badge/License-MIT-111111) ![CI](https://github.com/n5za/osint-mcp/actions/workflows/ci.yml/badge.svg)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-111111?logo=python&logoColor=white) ![92 tools](https://img.shields.io/badge/Tools-92-111111) ![License MIT](https://img.shields.io/badge/License-MIT-111111) ![CI](https://github.com/n5za/osint-mcp/actions/workflows/ci.yml/badge.svg)
 
 Most tools work without an API key. Optional keys add coverage from services such as HIBP, VirusTotal, and OTX. Browser tools use Playwright; the rest can run without a browser.
 
@@ -47,7 +47,7 @@ server.py. Preserve my existing MCP servers and settings.
 
 Install Playwright Chromium for the browser and deep-research tools. Verify that the
 server starts, that the client can discover its tools, and that the expected tool
-count is 91. If this client needs a restart or reload, tell me exactly what to do.
+count is 92. If this client needs a restart or reload, tell me exactly what to do.
 Do not put API keys in the repository or in the MCP configuration. Report the install
 path, the config file you changed, and the verification result.
 ```
@@ -156,7 +156,7 @@ print(len(asyncio.run(mcp.list_tools())))
 PY
 ```
 
-Expected output: `91`. To try a keyless tool without an MCP client:
+Expected output: `92`. To try a keyless tool without an MCP client:
 
 ```bash
 python - <<'PY'
@@ -168,7 +168,7 @@ PY
 
 ## Local web console
 
-**SIGNAL** is an optional local UI for the same 91 tools. It runs in-process on top of the existing FastMCP server, keeps job history in memory, and serves every asset from the package — no CDN, no telemetry, no build step.
+**SIGNAL** is an optional local UI for the same 92 tools. It runs in-process on top of the existing FastMCP server, keeps job history in memory, and serves every asset from the package — no CDN, no telemetry, no build step.
 
 ```bash
 pip install "osint-mcp[web]"     # or: pip install -e ".[web]"
@@ -185,8 +185,8 @@ osint-mcp-web --host 127.0.0.1 --port 8787 --no-open
 
 What is in the console:
 
-- **Command Center** — paste a domain, IP, URL, email, handle, or social profile URL. Instagram, X, GitHub, TikTok, Threads, Facebook, and Reddit profile URLs open in `browser_open` so the signed-out page is rendered and captured; handles and emails go to `identity_lookup` for rich profiles plus broad existence checks. Every detected target shows the tool it will run before anything executes, and tool coverage links straight into a filtered toolbox.
-- **Toolbox and runner** — all 91 tools, schema-driven forms, pins, modes, per-run timeouts, cancel, and Smart / JSON / Raw result views. Image-returning tools render inline, including headless-browser screenshots; uploads are copied into the private case directory.
+- **Command Center** — paste a domain, IP, URL, email, handle, or social profile URL. Instagram, X, GitHub, TikTok, Threads, Facebook, and Reddit profile URLs open in `browser_open` so the signed-out page is rendered and captured; handles and emails go to `identity_lookup` for rich profiles, 39 consumer-account checks, and broad existence checks. Every detected target shows the tool it will run before anything executes, and tool coverage links straight into a filtered toolbox.
+- **Toolbox and runner** — all 92 tools, schema-driven forms, pins, modes, per-run timeouts, cancel, and Smart / JSON / Raw result views. Image-returning tools render inline, including headless-browser screenshots; uploads are copied into the private case directory.
 - **Playbooks** — the repeatable first-pass, web-surface, API, reputation, identity, browser, image, and case flows, with every step prefilled.
 - **Cases** — the local SQLite evidence graph on a force-directed canvas with pan, zoom, drag, node inspection, facts, sources, observations, and full-text search.
 - **Runs and Diagnostics** — bounded job history that reopens arguments and results, plus the same dependency, key, browser, database, and SSRF checks as `osint-mcp doctor`.
@@ -204,6 +204,24 @@ osint-mcp web --host 0.0.0.0
 ```
 
 The console applies a strict CSP, no CORS, `X-Frame-Options: DENY`, and the same SSRF guard as the CLI tools. Job output stays in process memory and disappears when the console stops; case data stays in `OSINT_CASES_DB`.
+
+### Identity HTTP API
+
+The same identity engine is available as a small JSON API for scripts and dashboards. It uses the console's token gate: when `OSINT_WEB_TOKEN` is set, send it as `X-OSINT-Token` (or `?token=`) on every call.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/identity/email?email=you@example.com` | Full profile: consumer accounts, Gravatar, GitHub linkage, mail-domain posture, and exposure metadata. Add `authorized=true` for breach lookups. |
+| `GET /api/v1/identity/accounts?email=you@example.com` | All 39 account checks with `found` / `not_found` / `blocked` / `error` per source. Use `sources=adobe,spotify` to narrow the run. |
+| `GET /api/v1/identity/username?username=handle` | Rich public profiles across GitHub, GitLab, Codeberg, Dev.to, Docker Hub, Hacker News, Keybase, Hugging Face, Lichess, Mastodon, Reddit, Stack Exchange, and Telegram. |
+| `POST /api/v1/identity/batch` | Up to 10 emails or handles in one request: `{"identifiers": ["a@example.com", "@handle"], "authorized": false, "timeout": 20}`. |
+
+```bash
+curl -s "http://127.0.0.1:8787/api/v1/identity/accounts?email=you@example.com" \
+  -H "X-OSINT-Token: $OSINT_WEB_TOKEN" | jq '{found_count, accounts: [.accounts[].source]}'
+```
+
+Every adapter is a read-only registration or login probe. No account is created, no password that could authenticate is submitted, and a blocked or rate-limited source is never reported as `not_found`. A positive match proves the address is in use on that service, not ownership.
 
 ## Choose a workflow
 
@@ -308,6 +326,7 @@ The names below are the registered MCP tool names. Arguments and result schemas 
 | Tools | Purpose |
 |---|---|
 | `identity_lookup`, `username_profile`, `email_profile` | One-stop identity scrape: rich public profiles across 14 platforms, Gravatar and GitHub linkage, linked accounts, and broad handle existence checks. |
+| `email_accounts` | Read-only registration probes across 39 consumer services (Adobe, Amazon, Any.do, Chess.com, Coursera, DevRant, HackerEarth, HackerRank, HubSpot, JustWatch, Mail.ru, NBA, Nextdoor, NYTimes, Stack Overflow, WordPress.com, X, Zoho, and more), with per-source `found` / `not_found` / `blocked` / `error` status. |
 | `username_search`, `email_intel` | Broad handle existence checks and mail-domain posture. |
 | `breach_check`, `stealer_log_check`, `domain_breach_exposure` | Exposure **metadata only**; personal lookups require `authorized=True`. |
 | `breach_catalog`, `breach_providers` | Public breach catalog and provider availability. |
@@ -405,6 +424,7 @@ osint_mcp/
 ├── search_tools.py     # web and GitHub search
 ├── social_tools.py     # social, code, and package search
 ├── identity_tools.py   # username and email context
+├── email_accounts.py   # read-only account probes across 39 services
 ├── browser_tools.py    # Playwright browser tools
 ├── deep_tools.py       # deep research and image analysis
 ├── util_tools.py       # local utilities
@@ -415,4 +435,4 @@ osint_mcp/
 
 Use this project only for your own assets, authorized engagements, bug bounty scopes, or labs. Breach tools return aggregate metadata and do not expose passwords, hashes, cookies, or raw leaked records. Confirm findings with primary evidence before reporting them.
 
-MIT licensed. See [LICENSE](LICENSE)
+MIT licensed. See [LICENSE](LICENSE). Third-party attribution and adapted-endpoint notices are in [NOTICE](NOTICE).

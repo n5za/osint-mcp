@@ -3,6 +3,27 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-08
+
+### Added
+
+- **`email_accounts`** — read-only registration probes across 39 consumer services, returning per-source `found` / `not_found` / `blocked` / `error` status, profile links, sign-in methods, and public account metadata. A Cloudflare page or rate limit is never reported as absence, and no adapter creates an account or submits a usable password.
+  - Services: Adobe, Amazon, Any.do, Buy Me a Coffee, Chess.com, Codecademy, Coursera, CrazyGames, Deezer, DevRant, Envato, Disney/ESPN, Freelancer, HackerEarth, HackerRank, Hack The Box, HubSpot, Hugging Face, JustWatch, Mail.ru, MeWe, Microsoft, Mixcloud, MyFitnessPal, NBA, Nextdoor, NYTimes, Pinterest, Plurk, Replit, Spotify, Stack Overflow, Tumblr, Vedantu, Wix, Wondershare, WordPress.com, X, and Zoho.
+  - Results bounded by a per-source timeout and concurrency cap; `sources="adobe,spotify"` narrows a run.
+- `email_profile` and `identity_lookup` now fold the account summary into their output, including account display names when a service returns them.
+- **Identity HTTP API** under the existing web token gate: `GET /api/v1/identity/email`, `GET /api/v1/identity/accounts`, `GET /api/v1/identity/username`, and `POST /api/v1/identity/batch` (up to 10 identifiers).
+- `tests/test_email_accounts.py` — offline coverage for status normalization, blocked/error handling, source filtering, registry coverage, and the `email_profile`/`identity_lookup` aggregation contract.
+
+### Changed
+
+- Version bumped to `2.3.0`; documented tool count is now **92**.
+- README, CONTRIBUTING, CI count check, package metadata, the web console catalogue, and the generated tool catalog reflect the new count.
+- The identity category in the web console now lists `email_accounts`.
+
+### Attribution
+
+- Several endpoint flows are adapted from the MIT-licensed [`lenovarH/user-scanner`](https://github.com/lenovarH/user-scanner) project (Copyright 2025 Kaif) and from the AllOSINT TFN email-check module. See [`NOTICE`](NOTICE).
+
 ## [2.2.0] - 2026-12-07
 
 ### Added

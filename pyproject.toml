@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osint-mcp"
-version = "2.2.0"
-description = "A 91-tool OSINT MCP server with a local web console, private evidence graph, image investigation, and person dossiers."
+version = "2.3.0"
+description = "A 92-tool OSINT MCP server with a local web console, private evidence graph, image investigation, and person dossiers."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

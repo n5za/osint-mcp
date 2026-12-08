@@ -24,6 +24,7 @@ import socket
 import sys
 import time
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -277,16 +278,19 @@ _DNS_CACHE: dict[str, tuple[float, list[str], float]] = {}
 _DNS_INFLIGHT: dict[str, asyncio.Task[list[str]]] = {}
 _DNS_CACHE_TTL = 120.0
 _DNS_FAILURE_TTL = 30.0
-_DNS_LOOKUP_TIMEOUT = 5.0
+_DNS_LOOKUP_TIMEOUT = 8.0
 _DNS_MAX_ENTRIES = 1024
 _DNS_MAX_INFLIGHT = 256
+# Dedicated resolver pool: the default asyncio executor can be saturated by
+# concurrent tool calls, which turns a 39-source sweep into connect timeouts.
+_DNS_EXECUTOR = ThreadPoolExecutor(max_workers=32, thread_name_prefix="osint-dns")
 
 
 async def _resolve_host_uncached(host: str) -> list[str]:
     loop = asyncio.get_running_loop()
     try:
         infos = await asyncio.wait_for(
-            loop.run_in_executor(None, socket.getaddrinfo, host, None),
+            loop.run_in_executor(_DNS_EXECUTOR, socket.getaddrinfo, host, None),
             timeout=_DNS_LOOKUP_TIMEOUT,
         )
         addresses = sorted({info[4][0] for info in infos})

@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 
 from .common import USER_AGENT, api_key, clip, guarded, request, utcnow
 from .dns_tools import dns_lookup
+from .email_accounts import email_accounts_summary
 
 SITES: dict[str, dict] = {
     "github": {"url": "https://github.com/{u}", "type": "status"},
@@ -1382,7 +1383,7 @@ async def email_profile(email: str, authorized: bool = False, timeout: float = 2
         except Exception as exc:
             return {"status": "error", "reason": f"{type(exc).__name__}: {exc}"}
 
-    signals, gravatar, commits, users, xposed, hibp, emailrep = await asyncio.gather(
+    signals, gravatar, commits, users, xposed, hibp, emailrep, accounts = await asyncio.gather(
         safe(_domain_signals(domain)),
         safe(_gravatar_profile(gravatar_hash, timeout)),
         safe(_github_email_commits(address, timeout)),
@@ -1390,6 +1391,7 @@ async def email_profile(email: str, authorized: bool = False, timeout: float = 2
         safe(_xposed_email(address, timeout, authorized)),
         safe(_hibp_email(address, timeout, authorized)),
         safe(_emailrep(address, timeout)),
+        safe(email_accounts_summary(address, timeout=min(timeout, 12.0))),
     )
 
     if not isinstance(signals, dict) or "mx" not in signals:
@@ -1445,8 +1447,24 @@ async def email_profile(email: str, authorized: bool = False, timeout: float = 2
             "note": "Breach metadata only; raw records and credentials are never returned.",
         }
 
+    if not isinstance(accounts, dict) or "checked" not in accounts:
+        accounts = {"status": "error", "reason": "account enumeration failed"}
+
+    account_names: list[str] = []
+    for account in accounts.get("accounts") or []:
+        data = account.get("data") or {}
+        for key in ("display_name", "real_name", "name", "nickname"):
+            value = data.get(key)
+            if isinstance(value, str) and value.strip():
+                account_names.append(value.strip())
+        first, last = data.get("firstName"), data.get("lastName")
+        if isinstance(first, str) and first.strip():
+            account_names.append(
+                " ".join(part.strip() for part in (first, last) if isinstance(part, str) and part.strip())
+            )
+
     urls = gravatar_data.get("urls") or []
-    names = _unique([gravatar_data.get("display_name"), gravatar_data.get("full_name")])
+    names = _unique([gravatar_data.get("display_name"), gravatar_data.get("full_name"), *account_names])
     usernames = _unique(
         [
             gravatar_data.get("username"),
@@ -1479,6 +1497,7 @@ async def email_profile(email: str, authorized: bool = False, timeout: float = 2
         },
         "breach_exposure": breach_exposure,
         "emailrep": emailrep,
+        "accounts": accounts,
         "identity_signals": {
             "names": names,
             "usernames": usernames,
