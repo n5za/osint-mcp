@@ -619,6 +619,9 @@ def _extract_entities(text: str) -> list[dict]:
     for match in re.finditer(r"\b0x[a-fA-F0-9]{40}\b", value):
         add("ethereum", match.group(0))
 
+    for match in re.finditer(r"\b(?:nano|xrb)_[13][13-9a-km-uw-z]{59}\b", value):
+        add("nano", match.group(0))
+
     for match in re.finditer(r"\b[A-Fa-f0-9]{64}\b", value):
         add("sha256", match.group(0).lower())
     for match in re.finditer(r"\b[A-Fa-f0-9]{40}\b", value):
