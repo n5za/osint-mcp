@@ -1,5 +1,5 @@
 # OSINT MCP — self-contained server image (stdio transport)
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 # Chromium for the browser/deep-research tools
 RUN apt-get update \

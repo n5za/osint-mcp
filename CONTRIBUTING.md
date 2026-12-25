@@ -1,6 +1,6 @@
 # Contributing to OSINT MCP
 
-Thank you for considering a contribution! This project is a local-first OSINT MCP server: 92 tools exposed over stdio, with a private evidence graph for investigations.
+Thank you for considering a contribution! This project is a local-first OSINT MCP server: 93 tools exposed over stdio, with a private evidence graph for investigations.
 
 ## Development setup
 

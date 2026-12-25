@@ -77,7 +77,7 @@ for _category, _tools in {
     "dns": "dns_lookup dnssec_status dns_resolver_compare reverse_dns crtsh_subdomains subdomain_enum dns_zone_transfer passive_subdomains",
     "domain": "domain_whois ssl_certificate robots_txt security_txt sitemap_urls wayback_urls",
     "ip": "ip_intel asn_lookup reverse_ip port_scan ip_whois peeringdb_network",
-    "surface": "http_fetch http_headers_audit tech_fingerprint extract_links page_metadata js_recon api_discovery well_known commoncrawl_urls urlscan_search subdomain_takeover_check favicon_hash cloud_bucket_check",
+    "surface": "http_fetch scrape_page http_headers_audit tech_fingerprint extract_links page_metadata js_recon api_discovery well_known commoncrawl_urls urlscan_search subdomain_takeover_check favicon_hash cloud_bucket_check",
     "intel": "otx_domain virustotal_report cve_intel threat_reputation dnsbl_check tor_exit_check greynoise_ip urlhaus_lookup openphish_check",
     "identity": "email_accounts username_profile email_profile identity_lookup username_search email_intel breach_check breach_catalog stealer_log_check domain_breach_exposure breach_providers",
     "email": "email_security",
@@ -220,13 +220,18 @@ def _tool_payload(tool: Any) -> dict[str, Any]:
     description = (tool.description or "").strip()
     first_line = description.partition("\n")[0]
     mode = _mode_for(tool.name)
+    input_schema = getattr(tool, "inputSchema", None)
+    if input_schema is None:
+        input_schema = getattr(tool, "input_schema", None)
+    if input_schema is None:
+        input_schema = {"type": "object", "properties": {}}
     return {
         "name": tool.name,
         "title": _humanize(tool.name),
         "brief": first_line,
         "description": description,
         "category": CATEGORY_OF.get(tool.name, "utility"),
-        "inputSchema": tool.inputSchema,
+        "inputSchema": input_schema,
         "mode": mode,
         "active": mode == "active",
         "browser": mode == "browser",
@@ -300,7 +305,7 @@ def _convert_content(items: Iterable[Any]) -> dict[str, Any]:
                     blocks.append(shot)
         elif isinstance(item, ImageContent):
             data = getattr(item, "data", "") or ""
-            mime = getattr(item, "mimeType", None) or "image/png"
+            mime = getattr(item, "mimeType", None) or getattr(item, "mime_type", None) or "image/png"
             if len(data) > 12 * 1024 * 1024:
                 blocks.append(
                     {"kind": "text", "text": f"[image omitted: {len(data)} base64 bytes exceeds the web console limit]"}
@@ -401,8 +406,11 @@ class JobManager:
                         MCP.call_tool(job["tool"], job["arguments"]),
                         timeout=job["timeout"],
                     )
-                    if isinstance(raw, tuple):  # (content, structured) in newer MCP versions
+                    # mcp 1.x: (content, structured) tuple; mcp 2.x: CallToolResult
+                    if isinstance(raw, tuple):
                         raw = raw[0]
+                    elif hasattr(raw, "content"):
+                        raw = raw.content
                     job["result"] = _convert_content(raw or [])
                     job["status"] = "succeeded"
                 except TimeoutError:

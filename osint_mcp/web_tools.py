@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -247,6 +248,79 @@ COOKIE_TECHS = {
     "_ga": "google analytics",
     "connect.sid": "express.js",
 }
+
+
+@guarded
+async def scrape_page(
+    url: str,
+    selector: str = "",
+    max_chars: int = 12000,
+    include_links: bool = False,
+    max_links: int = 100,
+) -> dict:
+    """Scrape a page and extract readable content (text, optional selector match, links).
+
+    Uses the shared HTTP client (retries + SSRF guard). For JS-heavy pages, use browser_extract.
+    `selector` is a CSS selector (BeautifulSoup) to narrow extraction.
+    """
+    target = ensure_url(url)
+    response = await request(target, timeout=30.0)
+    content_type = (response.headers.get("content-type") or "").lower()
+    body_text, textual = _decode_body(response)
+    if not textual:
+        return {
+            "ok": True,
+            "url": str(response.url),
+            "status": response.status_code,
+            "content_type": content_type,
+            "binary": True,
+            "text": "",
+            "note": "binary/non-text response",
+        }
+
+    soup = BeautifulSoup(body_text, "html.parser")
+    for tag in soup(["script", "style", "noscript", "svg"]):
+        tag.decompose()
+    title = (soup.title.string or "").strip() if soup.title and soup.title.string else ""
+    scope = soup
+    selector_error = None
+    if selector.strip():
+        try:
+            matches = soup.select(selector.strip())
+        except Exception as exc:
+            matches = []
+            selector_error = f"{type(exc).__name__}: {exc}"
+        if matches:
+            scope = BeautifulSoup("".join(str(m) for m in matches), "html.parser")
+    text = " ".join(scope.get_text(" ", strip=True).split())
+    result = {
+        "ok": True,
+        "url": str(response.url),
+        "status": response.status_code,
+        "content_type": content_type,
+        "title": title,
+        "selector": selector.strip() or None,
+        "selector_error": selector_error,
+        "text": clip(text, max(500, int(max_chars))),
+        "text_length": len(text),
+    }
+    if include_links:
+        links = []
+        seen = set()
+        for a in soup.select("a[href]"):
+            href = (a.get("href") or "").strip()
+            if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                continue
+            abs_url = href if href.startswith(("http://", "https://")) else urljoin(str(response.url), href)
+            if abs_url in seen:
+                continue
+            seen.add(abs_url)
+            links.append({"url": abs_url, "text": clip(a.get_text(" ", strip=True), 200)})
+            if len(links) >= max(1, min(int(max_links), 500)):
+                break
+        result["links"] = links
+        result["link_count"] = len(links)
+    return result
 
 
 @guarded

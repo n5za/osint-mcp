@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import datetime as dt
 import hashlib
 import json
 import os
@@ -41,7 +42,7 @@ async def jwt_decode(token: str) -> dict:
         if isinstance(payload.get(claim), (int, float)):
             times[claim] = {
                 "timestamp": payload[claim],
-                "utc": utcnow().fromtimestamp(payload[claim], utcnow().tzinfo).isoformat(timespec="seconds"),
+                "utc": dt.datetime.fromtimestamp(payload[claim], dt.timezone.utc).isoformat(timespec="seconds"),
             }
     expired = None
     if isinstance(payload.get("exp"), (int, float)):
