@@ -41,7 +41,7 @@ image = [
     "opencv-python>=4.9.0",
 ]
 web = [
-    "fastapi>=0.110.0",
+    "fastapi>=0.162.5",
     "uvicorn[standard]>=0.29.0",
 ]
 dev = [
@@ -52,7 +52,7 @@ dev = [
     "types-beautifulsoup4",
     "numpy>=1.26.0",
     "opencv-python-headless>=4.9.0",
-    "fastapi>=0.110.0",
+    "fastapi>=0.162.5",
     "uvicorn[standard]>=0.29.0",
 ]
 
