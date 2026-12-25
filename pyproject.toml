@@ -51,7 +51,7 @@ dev = [
     "mypy>=1.10.0",
     "types-beautifulsoup4",
     "numpy>=1.26.0",
-    "opencv-python-headless>=4.9.0",
+    "opencv-python-headless>=5.1.0.95",
     "fastapi>=0.110.0",
     "uvicorn[standard]>=0.29.0",
 ]
