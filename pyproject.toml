@@ -37,7 +37,7 @@ dependencies = [
 
 [project.optional-dependencies]
 image = [
-    "numpy>=1.26.0",
+    "numpy>=2.2.6",
     "opencv-python>=4.9.0",
 ]
 web = [
@@ -50,7 +50,7 @@ dev = [
     "ruff>=0.5.0",
     "mypy>=1.10.0",
     "types-beautifulsoup4",
-    "numpy>=1.26.0",
+    "numpy>=2.2.6",
     "opencv-python-headless>=4.9.0",
     "fastapi>=0.110.0",
     "uvicorn[standard]>=0.29.0",
