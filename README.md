@@ -2,9 +2,9 @@
 
 ![A large black and white eye, the OSINT MCP project banner](docs/eye-banner.png)
 
-**92 tools for open-source intelligence and authorized reconnaissance, exposed through the Model Context Protocol (MCP).** Investigate domains, IPs, websites, public accounts, breach metadata, threat feeds, and images from one stdio server. Keep a private evidence graph for investigations you revisit.
+**93 tools for open-source intelligence and authorized reconnaissance, exposed through the Model Context Protocol (MCP).** Investigate domains, IPs, websites, public accounts, breach metadata, threat feeds, and images from one stdio server. Keep a private evidence graph for investigations you revisit.
 
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-111111?logo=python&logoColor=white) ![92 tools](https://img.shields.io/badge/Tools-92-111111) ![License MIT](https://img.shields.io/badge/License-MIT-111111) ![CI](https://github.com/n5za/osint-mcp/actions/workflows/ci.yml/badge.svg)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-111111?logo=python&logoColor=white) ![93 tools](https://img.shields.io/badge/Tools-93-111111) ![License MIT](https://img.shields.io/badge/License-MIT-111111) ![CI](https://github.com/n5za/osint-mcp/actions/workflows/ci.yml/badge.svg)
 
 Most tools work without an API key. Optional keys add coverage from services such as HIBP, VirusTotal, and OTX. Browser tools use Playwright; the rest can run without a browser.
 
@@ -156,7 +156,7 @@ print(len(asyncio.run(mcp.list_tools())))
 PY
 ```
 
-Expected output: `92`. To try a keyless tool without an MCP client:
+Expected output: `93`. To try a keyless tool without an MCP client:
 
 ```bash
 python - <<'PY'
@@ -168,7 +168,7 @@ PY
 
 ## Local web console
 
-**SIGNAL** is an optional local UI for the same 92 tools. It runs in-process on top of the existing FastMCP server, keeps job history in memory, and serves every asset from the package — no CDN, no telemetry, no build step.
+**SIGNAL** is an optional local UI for the same 93 tools. It runs in-process on top of the existing FastMCP server, keeps job history in memory, and serves every asset from the package — no CDN, no telemetry, no build step.
 
 ```bash
 pip install "osint-mcp[web]"     # or: pip install -e ".[web]"
@@ -186,7 +186,7 @@ osint-mcp-web --host 127.0.0.1 --port 8787 --no-open
 What is in the console:
 
 - **Command Center** — paste a domain, IP, URL, email, handle, or social profile URL. Instagram, X, GitHub, TikTok, Threads, Facebook, and Reddit profile URLs open in `browser_open` so the signed-out page is rendered and captured; handles and emails go to `identity_lookup` for rich profiles, 39 consumer-account checks, and broad existence checks. Every detected target shows the tool it will run before anything executes, and tool coverage links straight into a filtered toolbox.
-- **Toolbox and runner** — all 92 tools, schema-driven forms, pins, modes, per-run timeouts, cancel, and Smart / JSON / Raw result views. Image-returning tools render inline, including headless-browser screenshots; uploads are copied into the private case directory.
+- **Toolbox and runner** — all 93 tools, schema-driven forms, pins, modes, per-run timeouts, cancel, and Smart / JSON / Raw result views. Image-returning tools render inline, including headless-browser screenshots; uploads are copied into the private case directory.
 - **Playbooks** — the repeatable first-pass, web-surface, API, reputation, identity, browser, image, and case flows, with every step prefilled.
 - **Cases** — the local SQLite evidence graph on a force-directed canvas with pan, zoom, drag, node inspection, facts, sources, observations, and full-text search.
 - **Runs and Diagnostics** — bounded job history that reopens arguments and results, plus the same dependency, key, browser, database, and SSRF checks as `osint-mcp doctor`.
@@ -308,7 +308,7 @@ The names below are the registered MCP tool names. Arguments and result schemas 
 | `robots_txt`, `security_txt`, `sitemap_urls`, `wayback_urls` | Site policy files, sitemaps, and archived URLs. |
 | `ip_intel`, `asn_lookup`, `reverse_ip`, `ip_whois` | Address, network, ASN, and registration context. |
 | `port_scan` | Active TCP connection scan with configurable ports. |
-| `http_fetch`, `http_headers_audit`, `tech_fingerprint` | HTTP response, security headers, and technology clues. |
+| `http_fetch`, `scrape_page`, `http_headers_audit`, `tech_fingerprint` | HTTP response, clean-text scraping, security headers, and technology clues. |
 | `extract_links`, `page_metadata` | Links, forms, metadata, and page structure. |
 
 ### Discovery and search

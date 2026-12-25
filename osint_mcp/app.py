@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.fastmcp import FastMCP
+except ModuleNotFoundError:  # mcp >= 2.0
+    from mcp.server.mcpserver import MCPServer as FastMCP
 
 from . import (
     breach_tools,
@@ -104,6 +107,7 @@ TOOLS = [
     ip_tools.port_scan,
     # Web recon
     web_tools.http_fetch,
+    web_tools.scrape_page,
     web_tools.http_headers_audit,
     web_tools.tech_fingerprint,
     web_tools.extract_links,

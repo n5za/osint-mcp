@@ -9,7 +9,10 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from mcp.server.fastmcp import Image
+try:
+    from mcp.server.fastmcp import Image
+except ModuleNotFoundError:  # mcp >= 2.0
+    from mcp.server.mcpserver import Image
 from playwright.async_api import async_playwright
 
 from .common import SHOTS_DIR, USER_AGENT, assert_public_url, clip, ensure_url, guarded, jsonable, url_host, utcnow

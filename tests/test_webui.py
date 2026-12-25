@@ -33,10 +33,10 @@ def _wait_for_job(client: TestClient, job_id: str, timeout: float = 10.0) -> dic
 
 def test_meta_catalog_is_complete(client):
     meta = client.get("/api/meta").json()
-    assert meta["toolCount"] == 92
+    assert meta["toolCount"] == 93
     assert meta["version"] == osint_mcp.__version__
     counts = {category["id"]: category["count"] for category in meta["categories"]}
-    assert sum(counts.values()) == 92
+    assert sum(counts.values()) == 93
     assert counts["browser"] == 10
     assert counts["identity"] == 11
     assert set(counts) == {category["id"] for category in server.CATEGORIES}
@@ -44,7 +44,7 @@ def test_meta_catalog_is_complete(client):
 
 def test_tool_list_matches_catalog(client):
     tools = client.get("/api/tools").json()
-    assert tools["count"] == 92
+    assert tools["count"] == 93
     by_name = {tool["name"]: tool for tool in tools["tools"]}
     assert "hash_text" in by_name
     assert by_name["hash_text"]["category"] == "utility"
@@ -71,7 +71,7 @@ def test_index_and_static_assets(client):
     for name in ("core.js", "runner.js", "cases.js", "palette.js", "boot.js"):
         assert client.get(f"/assets/js/{name}").status_code == 200
     assert client.get("/favicon.svg").status_code == 200
-    assert client.get("/healthz").json() == {"ok": True, "tools": 92}
+    assert client.get("/healthz").json() == {"ok": True, "tools": 93}
 
 
 def test_security_headers(client):
@@ -149,7 +149,7 @@ def test_token_gate(monkeypatch, tmp_path):
         assert guarded.get("/api/meta", headers={"x-osint-token": "wrong"}).status_code == 401
         ok = guarded.get("/api/meta", headers={"x-osint-token": "s3cret"})
         assert ok.status_code == 200
-        assert ok.json()["toolCount"] == 92
+        assert ok.json()["toolCount"] == 93
         # Static shell stays public so the gate can be rendered.
         assert guarded.get("/").status_code == 200
 

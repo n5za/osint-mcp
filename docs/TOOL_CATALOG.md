@@ -2,7 +2,7 @@
 
 # Tool catalog
 
-92 tools as registered in `osint_mcp/app.py`. Regenerate with:
+93 tools as registered in `osint_mcp/app.py`. Regenerate with:
 
 ```bash
 python scripts/gen_catalog.py
@@ -74,6 +74,7 @@ python scripts/gen_catalog.py
 | Tool | Description |
 |---|---|
 | `http_fetch` | Fetch a URL with custom method/headers/body and return status, headers and body |
+| `scrape_page` | Scrape a page and extract readable content (text, optional selector match, links) |
 | `http_headers_audit` | Audit HTTP security headers and cookie flags; returns a score (0-100) and grade |
 | `tech_fingerprint` | Fingerprint the web stack from headers, cookies and HTML patterns |
 | `extract_links` | Extract and categorize links from a page: internal, external, emails, scripts, forms |

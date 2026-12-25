@@ -7,6 +7,8 @@ import asyncio
 import json
 import sys
 
+from . import __version__
+
 
 def _run_doctor() -> int:
     from .util_tools import doctor
@@ -24,6 +26,7 @@ def main() -> None:
         sys.exit(web_main(argv[1:]))
 
     parser = argparse.ArgumentParser(prog="osint-mcp", description="OSINT MCP server (stdio)")
+    parser.add_argument("--version", action="version", version=f"osint-mcp {__version__}")
     parser.add_argument("--doctor", action="store_true", help="run self-diagnostics and exit")
     args, _unknown = parser.parse_known_args()
     if args.doctor or (len(sys.argv) > 1 and sys.argv[1] == "doctor"):

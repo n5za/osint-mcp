@@ -3,6 +3,30 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-25
+
+### Added
+
+- `--version` flag for the `osint-mcp` CLI.
+- `scrape_page` tool for clean text/selector/link extraction (shared HTTP client + SSRF guard).
+- Dependabot configuration for GitHub Actions and pip dependencies.
+- Python 3.14 CI coverage and package classifier.
+
+### Changed
+
+- MCP compatibility widened to support both MCP 1.x (`FastMCP`) and MCP 2.x (`MCPServer`) APIs.
+- Web console tool execution now accepts MCP 1.x tuple results and MCP 2.x `CallToolResult` objects.
+- GitHub Actions updated to current majors (`checkout@v7`, `setup-python@v7`, `upload-artifact@v7`) and CI uses Python 3.13 / ruff 0.17.8.
+- Docker base image updated to `python:3.13-slim`.
+- Base dependency range updated to `mcp>=1.2.0,<3`; `requirements.txt` aligned with base runtime deps.
+
+### Fixed
+
+- Web console schema/image handling now supports both `inputSchema`/`input_schema` and `mimeType`/`mime_type` field names.
+- JWT timestamp formatting made explicit/UTC-safe.
+- Nano (`nano_` / `xrb_`) wallet address extraction added to page entity extraction.
+
+
 ## [2.3.0] - 2026-12-08
 
 ### Added

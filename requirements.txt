@@ -1,16 +1,16 @@
-# Core MCP runtime
-mcp>=1.2.0
-
-# HTTP / parsing
+# Base runtime (matches pyproject.toml [project.dependencies])
+mcp>=1.2.0,<3
 httpx>=0.27.0
 dnspython>=2.4.0
 beautifulsoup4>=4.12.0
 cryptography>=42.0.0
-
-# Real-browser tools + screenshots
 playwright>=1.40.0
-
-# Image analysis (EXIF, hashing, OCR preprocessing, QR)
 pillow>=10.0.0
-numpy>=1.26.0
-opencv-python>=4.9.0
+
+# Optional: image QR/analysis extras (pip install ".[image]")
+# numpy>=1.26.0
+# opencv-python>=4.9.0
+
+# Optional: local web console (pip install ".[web]")
+# fastapi>=0.110.0
+# uvicorn[standard]>=0.29.0
