@@ -34,6 +34,7 @@ EPSS_API = "https://api.first.org/data/v1/epss"
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 TOR_EXIT_URL = "https://check.torproject.org/torbulkexitlist"
 OPENPHISH_FEED = "https://openphish.com/feed.txt"
+NETAPI_CHECK = "https://netapi.com/api-json/"
 
 _NS_CACHE: dict[str, tuple[float, list[str]]] = {}
 
@@ -1122,6 +1123,38 @@ async def _internetdb(ip: str) -> dict | None:
         return None
 
 
+async def _netapi(value: str) -> dict | None:
+    """Is a domain or IP on the NetAPI lists of phishing domains and attacking IPs (keyless)?"""
+    try:
+        response = await request(
+            NETAPI_CHECK, params={"method": "compromised-check", "value": value}, timeout=20.0, retries=0
+        )
+        if response.status_code != 200:
+            return None
+        data = response.json()
+        return {
+            "listed_now": bool(data["listed_now"]),
+            "listed_ever": bool(data["listed_ever"]),
+            "matched_value": data.get("matched_value"),
+            "first_seen": data.get("first_seen"),
+            "last_seen": data.get("last_seen"),
+            "block_reason": clip(data.get("block_reason") or "", 200) or None,
+        }
+    except Exception:
+        return None
+
+
+def _netapi_signals(result: dict | None) -> list[dict]:
+    if not result:
+        return []
+    if result["listed_now"]:
+        return [{"source": "netapi", "severity": "high", "detail": "on the current phishing / attack list"}]
+    if result["listed_ever"]:
+        detail = f"listed earlier, last seen {result['last_seen']}"
+        return [{"source": "netapi", "severity": "medium", "detail": detail}]
+    return []
+
+
 def _verdict(signals: list[dict]) -> str:
     high = any(item.get("severity") == "high" for item in signals)
     medium = any(item.get("severity") == "medium" for item in signals)
@@ -1137,7 +1170,7 @@ async def threat_reputation(target: str) -> dict:
     """One-shot reputation verdict for an IP, domain, URL or file hash.
 
     Aggregates VirusTotal, OTX, GreyNoise, Tor exit status, DNS blocklists,
-    Shodan InternetDB and OpenPhish where applicable. Requires VIRUSTOTAL_API_KEY;
+    Shodan InternetDB, OpenPhish and NetAPI where applicable. Requires VIRUSTOTAL_API_KEY;
     the other sources are keyless or optional.
     """
     value = (target or "").strip()
@@ -1155,17 +1188,20 @@ async def threat_reputation(target: str) -> dict:
             "tor": tor_exit_check(normalized),
             "dnsbl": dnsbl_check(normalized),
             "internetdb": _internetdb(normalized),
+            "netapi": _netapi(normalized),
         }
     elif kind == "domain":
         tasks = {
             "virustotal": virustotal_report(normalized),
             "otx": otx_domain(normalized, limit=20),
             "openphish": openphish_check(f"https://{normalized}"),
+            "netapi": _netapi(normalized),
         }
     elif kind == "url":
         tasks = {
             "virustotal": virustotal_report(value),
             "openphish": openphish_check(value),
+            "netapi": _netapi(normalize_target(value)),
         }
     else:
         tasks = {"virustotal": virustotal_report(normalized)}
@@ -1237,6 +1273,8 @@ async def threat_reputation(target: str) -> dict:
         op = details.get("openphish") or {}
         if op.get("listed"):
             signals.append({"source": "openphish", "severity": "high", "detail": "listed in phishing feed"})
+
+    signals.extend(_netapi_signals(details.get("netapi")))
 
     return {
         "ok": True,
